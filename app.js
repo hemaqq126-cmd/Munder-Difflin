@@ -96,6 +96,7 @@
       var data = await api('/state');
       state = data;
       paintChrome();
+      if (window.MawaManager && window.MawaManager.sync) window.MawaManager.sync();
       var sig = state.agents.map(function (a) { return a.id + ':' + a.status + ':' + a.name; }).join('|');
       if (currentView === 'office' && sig !== lastSignature) {
         lastSignature = sig;
@@ -128,6 +129,44 @@
     badge.className = 'badge ' + (state.settings.mode === 'live' ? 'badge-live' : 'badge-demo');
     document.getElementById('foot-mode').textContent = state.settings.mode === 'live' ? 'مباشر' : 'تجريبي';
     renderChips();
+    renderHud();
+  }
+
+  function deptHex(dept) {
+    var d = String(dept || '');
+    if (d.indexOf('المدير') >= 0) return '#f4c33d';
+    if (d.indexOf('المحتوى') >= 0) return '#6f8dff';
+    if (d.indexOf('التسويق') >= 0) return '#f5a04a';
+    if (d.indexOf('الاجتماعات') >= 0) return '#a98bff';
+    if (d.indexOf('المهام') >= 0) return '#43d1a0';
+    if (d.indexOf('التقارير') >= 0) return '#54c8f0';
+    if (d.indexOf('الموارد') >= 0) return '#ff8fb1';
+    if (d.indexOf('الإنتاج') >= 0) return '#63d9b4';
+    return '#93a3c6';
+  }
+
+  function renderHud() {
+    var agents = state.agents || [], tasks = state.tasks || [];
+    var working = agents.filter(function (a) {
+      return tasks.some(function (t) { return t.agentId === a.id && t.status === 'doing'; }) || a.status === 'busy';
+    }).length;
+    var waiting = tasks.filter(function (t) { return t.status === 'todo'; }).length;
+    var done = tasks.filter(function (t) { return t.status === 'done'; }).length;
+    var e1 = document.getElementById('cnt-working'); if (e1) e1.textContent = working;
+    var e2 = document.getElementById('cnt-await'); if (e2) e2.textContent = waiting;
+    var e3 = document.getElementById('cnt-done'); if (e3) e3.textContent = done;
+
+    var box = document.getElementById('hud-filters');
+    if (!box) return;
+    var depts = [];
+    agents.forEach(function (a) { if (!a.manager && a.dept && depts.indexOf(a.dept) === -1) depts.push(a.dept); });
+    var cur = (window.MawaManager && window.MawaManager.currentDept) ? window.MawaManager.currentDept() : '';
+    var html = '<button type="button" class="hud-filter' + (cur ? '' : ' on') + '" data-hud-dept="">الكل</button>';
+    html += depts.map(function (d) {
+      return '<button type="button" class="hud-filter' + (cur === d ? ' on' : '') + '" data-hud-dept="' + esc(d) + '">' +
+        '<i class="hdot" style="background:' + deptHex(d) + '"></i>' + esc(d) + '</button>';
+    }).join('');
+    box.innerHTML = html;
   }
 
   function renderChips() {
@@ -138,17 +177,44 @@
     }).join('');
   }
 
+  var officeRetries = 0;
+
   // ---------------- مشهد المكتب الحيّ ----------------
-  function renderOffice() {
+  // التركيب لازم ما يفوتش: بنستنى المكتب يبقى له مقاس، وبنعيد المحاولة
+  function mountOffice() {
     var canvas = document.getElementById('scene');
-    if (!canvas) return;
-    if (!office) {
+    if (!canvas) return false;
+    if (!window.MawaIso || typeof window.MawaIso.mount !== 'function') return false;
+    if (office) { try { office.resize(); } catch (e) {} return true; }
+    if (!canvas.clientWidth || !canvas.clientHeight) return false;
+    try {
       office = window.MawaIso.mount(canvas, {
-        onProfile: function (id) { openAgent(id); }
+        onProfile: function (id) {
+          var mgr = state.agents.filter(function (a) { return a.manager; })[0];
+          if (mgr && mgr.id === id && window.MawaManager) { window.MawaManager.open(); return; }
+          openAgent(id);
+        }
       });
       window.MawaOffice = office;
+      try { office.setState(state); } catch (e) {}
+      try { office.resize(); } catch (e) {}
+      return true;
+    } catch (e) {
+      office = null;
+      return false;
     }
-    office.setState(state);
+  }
+
+  function renderOffice() {
+    if (!mountOffice()) {
+      // لسه مفيش مقاس أو المكتب لسه مجاش — نعيد المحاولة
+      if (!office && officeRetries < 12) {
+        officeRetries++;
+        setTimeout(function () { if (currentView === 'office' || currentView === 'manager') renderOffice(); }, 120 * officeRetries);
+      }
+      return;
+    }
+    try { office.setState(state); } catch (e) {}
   }
 
   function focusAgentInScene(id) {
@@ -175,7 +241,8 @@
         b.classList.toggle('active', b.dataset.view === 'manager');
       });
       currentView = 'manager';
-      if (mgr) openAgent(mgr.id);
+      if (mgr && office) office.focus(mgr.id);
+      if (window.MawaManager) window.MawaManager.open();
       return;
     }
     document.getElementById('office-view').classList.remove('active');
@@ -613,12 +680,19 @@
 
   document.getElementById('btn-activity').addEventListener('click', function () { setView('system'); });
 
-  document.querySelectorAll('.legend-item').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.querySelectorAll('.legend-item').forEach(function (x) { x.classList.remove('active'); });
-      b.classList.add('active');
-      if (office) office.setFilter(b.dataset.filter);
-    });
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest('[data-hud-dept]');
+    if (!f) return;
+    e.preventDefault();
+    var d = f.getAttribute('data-hud-dept') || '';
+    if (window.MawaManager) window.MawaManager.showDept(d);
+    renderHud();
+    if (d) {
+      var first = (state.agents || []).filter(function (a) { return a.dept === d && !a.manager; })[0];
+      if (first && office) office.focus(first.id);
+    } else if (office) {
+      office.unfocus();
+    }
   });
 
   // ساعة
@@ -650,6 +724,18 @@
     fmtDate: fmtDate,
     mdLite: mdLite,
     agentOptions: agentOptions,
+    setView: function (name) { setView(name); },
+    paintHud: function () { renderHud(); },
+    officeRefresh: function () {
+      lastSignature = '';
+      if (office) office.setState(state);
+      if (currentView === 'office' || currentView === 'manager') {
+        var cv = currentView;
+        currentView = 'office';
+        renderOffice();
+        currentView = cv;
+      }
+    },
     refresh: async function () {
       await loadState();
       if (currentView !== 'office' && currentView !== 'manager') renderView(currentView);
@@ -657,6 +743,20 @@
   };
 
   // ---------------- التشغيل ----------------
+  function kickOffice() {
+    if (currentView === 'office' || currentView === 'manager') renderOffice();
+  }
+  document.addEventListener('DOMContentLoaded', kickOffice);
+  window.addEventListener('load', function () { setTimeout(kickOffice, 0); });
+  [0, 60, 200, 500, 1000, 2000, 3500].forEach(function (t) { setTimeout(kickOffice, t); });
+  requestAnimationFrame(kickOffice);
+  if (window.ResizeObserver) {
+    try {
+      var ro = new ResizeObserver(function () { kickOffice(); });
+      var cv0 = document.getElementById('scene');
+      if (cv0) ro.observe(cv0);
+    } catch (e) {}
+  }
   tickClock();
   setInterval(tickClock, 30000);
   loadState().then(function () {

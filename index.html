@@ -62,15 +62,14 @@
         <div class="scene-wrap" id="scene-wrap">
           <canvas id="scene" aria-label="مكتب الشركة"></canvas>
           <div class="scene-card" id="scene-card" hidden></div>
-          <div class="scene-hint" id="scene-hint">اسحب للتحريك · قرّب بالعجلة · اضغط على أي موظف تشوف تفاصيله</div>
-        </div>
 
-        <div class="bottombar">
-          <div class="legend">
-            <button class="legend-item" data-filter="all"><span class="lg-dot lg-all"></span>المقر</button>
-            <button class="legend-item" data-filter="manager"><span class="lg-dot lg-manager"></span>المدير</button>
-            <button class="legend-item" data-filter="meeting"><span class="lg-dot lg-meeting"></span>الاجتماعات</button>
-            <button class="legend-item" data-filter="desks"><span class="lg-dot lg-desks"></span>المكاتب</button>
+          <div class="hud-top">
+            <div class="hud-counters">
+              <span class="hud-pill"><i class="hdot green"></i>شغال <b id="cnt-working">0</b></span>
+              <span class="hud-pill"><i class="hdot yellow"></i>مستني موافقة <b id="cnt-await">0</b></span>
+              <span class="hud-pill"><i class="hdot blue"></i>خلص النهاردة <b id="cnt-done">0</b></span>
+            </div>
+            <div class="hud-filters" id="hud-filters"></div>
           </div>
 
           <div class="zoombar">
@@ -79,8 +78,28 @@
             <button class="icon-btn" id="zoom-in" title="تكبير">+</button>
           </div>
 
-          <div class="chips" id="chips"></div>
+          <div class="chips" id="chips" hidden></div>
         </div>
+
+        <aside class="panel" id="panel" data-mode="chat">
+          <div class="panel-head">
+            <div class="panel-title"><b id="panel-title">المدير — Instinct</b><span id="panel-sub">اطلب أي حاجة بالكلام وأنا أنفّذها</span></div>
+            <button class="panel-x" id="panel-close" aria-label="اقفل">✕</button>
+          </div>
+          <div class="panel-body" id="panel-body">
+            <div class="mgr-log" id="mgr-log"></div>
+            <div class="mgr-last" id="mgr-last" hidden></div>
+            <div class="panel-sec" id="sec-tasks">المهام</div>
+            <div class="panel-list" id="panel-tasks"></div>
+            <div class="panel-sec" id="sec-docs">التسليمات</div>
+            <div class="panel-list" id="panel-docs"></div>
+          </div>
+          <form class="mgr-form" id="mgr-form" autocomplete="off">
+            <button type="button" class="mgr-mic" id="mgr-mic" title="اتكلم بصوتك" aria-label="اتكلم بصوتك" hidden>&#127908;</button>
+            <textarea id="mgr-text" rows="1" placeholder="اكتب رسالة… (Enter للإرسال)"></textarea>
+            <button type="submit" class="mgr-send">إرسال</button>
+          </form>
+        </aside>
       </div>
 
       <div class="view" id="page-view"></div>
@@ -95,5 +114,6 @@
   <script src="sections.js"></script>
   <script src="local.js"></script>
   <script src="app.js"></script>
+  <script src="manager.js"></script>
 </body>
 </html>

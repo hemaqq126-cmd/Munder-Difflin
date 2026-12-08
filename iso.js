@@ -16,9 +16,9 @@
 
   var DESK = { w: 2.2, d: 1.4, h: 0.72 };
   var COLS = [1.8, 5.0, 8.2, 11.4];
-  var ROWS = [1.8, 4.9, 8.0, 11.1, 14.2];
+  var ROWS = [1.8, 4.9, 8.0, 11.1];
   var AISLE_X = [0.85, 15.0];
-  var AISLE_Y = 16.7;
+  var AISLE_Y = 13.7;
 
   var MANAGER = { x0: 16.4, y0: 1.3, x1: 21.6, y1: 5.9, h: 2.7 };
   var MEETING = { x0: 16.4, y0: 7.5, x1: 23.6, y1: 13.9, h: 2.7 };
@@ -44,21 +44,21 @@
 
   /* ---------------- ألوان ---------------- */
   var C = {
-    floorA: '#3c5cc0', floorB: '#26397c', grid: 'rgba(255,255,255,0.045)',
-    wall: '#1d2748', wall2: '#18213d', wallTop: '#33447a', base: '#2f4272',
-    desk: { top: '#ffffff', left: '#e6ebf7', right: '#c8d3e7' },
-    panel: { top: '#eef2fb', left: '#dde5f3', right: '#c2cee2' },
-    metal: { top: '#c2ccdd', left: '#98a4bb', right: '#8b97ae' },
+    floorA: '#f6f0e4', floorB: '#e9dfcc', grid: 'rgba(120,110,90,0.10)',
+    wall: '#f8f3e9', wall2: '#efe7d8', wallTop: '#ffffff', base: '#ddd2bd',
+    desk: { top: '#ffffff', left: '#f0f1f5', right: '#d9dce4' },
+    panel: { top: '#f7f8fb', left: '#e6e8ee', right: '#d3d7e0' },
+    metal: { top: '#ccd2dc', left: '#a9b0bd', right: '#9aa2b0' },
     screen: { top: '#2b3450', left: '#1b2236', right: '#3a4668' },
-    chair: { top: '#39415a', left: '#262d42', right: '#2f374e' },
-    plant: ['#3fae72', '#2f8f5c', '#57c98a'],
-    pot: { top: '#c8823c', left: '#a8682c', right: '#b87433' },
-    table: { top: '#f4f7fc', left: '#dde4f2', right: '#c2cee4' },
-    wood: { top: '#b9865a', left: '#8d6340', right: '#a07349' },
-    counter: { top: '#e9eef8', left: '#c6d0e2', right: '#b3bfd5' },
-    sofa: { top: '#5a6c96', left: '#3a4667', right: '#465476' },
-    glass: 'rgba(150,185,255,0.10)', glassEdge: 'rgba(196,219,255,0.55)',
-    rug: 'rgba(255,255,255,0.035)'
+    chair: { top: '#f0803f', left: '#c85a26', right: '#dc6a2c' },
+    plant: ['#4fbf76', '#2f8f52', '#79d99b'],
+    pot: { top: '#d99a58', left: '#b0723a', right: '#c2823f' },
+    table: { top: '#ffffff', left: '#eceef4', right: '#d6dae3' },
+    wood: { top: '#c99a6a', left: '#9d7248', right: '#b08355' },
+    counter: { top: '#fdfbf6', left: '#e3dccd', right: '#cfc7b5' },
+    sofa: { top: '#8f9fc4', left: '#5f6f96', right: '#6f7ea6' },
+    glass: 'rgba(140,190,235,0.16)', glassEdge: 'rgba(120,165,215,0.55)',
+    rug: 'rgba(122,190,150,0.32)'
   };
 
   function deptColor(dept) {
@@ -136,6 +136,8 @@
 
   function desk(ctx, slot, agent) {
     var x = slot.x, y = slot.y, cx = x + DESK.w / 2, cy = y + DESK.d / 2;
+    floorRect(ctx, x - 0.18, y + 0.08, x + DESK.w + 0.18, y + DESK.d + 1.28,
+      agent ? deptColor(agent.dept) : '#c9d0dc', agent ? 0.42 : 0.18);
     if (!agent) ctx.globalAlpha = 0.26;
     shadow(ctx, cx, cy + 0.25, 40, 19);
     box(ctx, x + 0.06, y - 0.02, 0, DESK.w - 0.12, 0.1, 0.6, C.panel);
@@ -146,11 +148,29 @@
     chair(ctx, cx - 0.31, y + DESK.d + 0.34, 'n');
     if (!agent) {
       var p = proj(cx, y + 0.9, 0.9);
-      ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#cfe0ff';
+      ctx.save(); ctx.globalAlpha = 0.7; ctx.fillStyle = '#6d778c';
       ctx.font = '600 10px "Noto Sans Arabic", Tahoma, sans-serif';
       ctx.textAlign = 'center'; ctx.fillText('متاح', p[0], p[1]); ctx.restore();
       ctx.globalAlpha = 1;
     }
+  }
+
+  function pingPong(ctx, x, y) {
+    var w = 2.6, d = 1.35;
+    shadow(ctx, x + w / 2, y + d / 2, 46, 22);
+    box(ctx, x + 0.5, y + 0.3, 0, 0.1, 0.1, 0.62, C.metal);
+    box(ctx, x + w - 0.6, y + 0.3, 0, 0.1, 0.1, 0.62, C.metal);
+    box(ctx, x + 0.5, y + d - 0.4, 0, 0.1, 0.1, 0.62, C.metal);
+    box(ctx, x + w - 0.6, y + d - 0.4, 0, 0.1, 0.1, 0.62, C.metal);
+    box(ctx, x, y, 0.62, w, d, 0.1, { top: '#2f56a8', left: '#1f3d80', right: '#264a92' });
+    var a = proj(x + 0.12, y + 0.12, 0.72), b = proj(x + w - 0.12, y + 0.12, 0.72);
+    line(ctx, a, b, 'rgba(255,255,255,0.75)', 1.4);
+    var c = proj(x + 0.12, y + d - 0.12, 0.72), e = proj(x + w - 0.12, y + d - 0.12, 0.72);
+    line(ctx, c, e, 'rgba(255,255,255,0.75)', 1.4);
+    var n1 = proj(x + w / 2, y, 0.72), n2 = proj(x + w / 2, y + d, 0.72);
+    line(ctx, n1, n2, 'rgba(255,255,255,0.9)', 1.6);
+    var t1 = proj(x + w / 2, y + d / 2, 1.06);
+    ctx.beginPath(); ctx.arc(t1[0], t1[1], 3.2, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
   }
 
   function plant(ctx, x, y, k) {
@@ -592,7 +612,7 @@
 
     function defaultCam(w, h) {
       var b = bounds();
-      var s = Math.min((w - 16) / b.w, (h - 12) / b.h);
+      var s = Math.min((w - 40) / b.w, (h - 28) / b.h);
       fitScale = s;
       if (w < 640) {
         /* على الموبايل نبدأ قرّب على منطقة المكاتب بدل ما المقر كله يبقى صغير */
@@ -600,8 +620,9 @@
         var p = proj(7.4, 8.0, 0.8);
         return { x: w / 2 - p[0] * cs, y: h / 2 - p[1] * cs, s: cs };
       }
+      var shift = w > 900 ? 150 : 0;
       return {
-        x: w / 2 - ((b.minX + b.maxX) / 2) * s,
+        x: w / 2 - shift - ((b.minX + b.maxX) / 2) * s,
         y: h / 2 - ((b.minY + b.maxY) / 2) * s,
         s: s
       };
@@ -669,7 +690,7 @@
         '<div class="sc-role">' + escapeHtml(a.role || '') + (a.dept ? ' · ' + escapeHtml(a.dept) : '') + '</div>' +
         '<div class="sc-state">' + escapeHtml(presenceOf(a)) + '</div>' +
         (task ? '<div class="sc-task">شغال على: <b>' + escapeHtml(task.title) + '</b></div>' : '<div class="sc-task">مفيش مهمة مفتوحة دلوقتي</div>') +
-        '<button class="btn btn-sm sc-btn" data-sc-profile="' + escapeHtml(a.id) + '">الملف الكامل</button>';
+        '<button class="btn btn-sm sc-btn" data-sc-profile="' + escapeHtml(a.id) + '">' + (a.manager ? 'كلّم المدير' : 'الملف الكامل') + '</button>';
       var btn = card.querySelector('[data-sc-profile]');
       if (btn) btn.addEventListener('click', function () { if (opts.onProfile) opts.onProfile(a.id); });
       var cl = card.querySelector('#sc-close');
@@ -687,7 +708,7 @@
       ctx.clearRect(0, 0, w, h);
       /* خلفية */
       var bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, '#0b1226'); bg.addColorStop(1, '#070b16');
+      bg.addColorStop(0, '#fbf7ee'); bg.addColorStop(1, '#efe6d5');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
       ctx.save();
@@ -698,7 +719,7 @@
       var fp = [proj(0, 0), proj(WORLD.W, 0), proj(WORLD.W, WORLD.D), proj(0, WORLD.D)];
       var fg = ctx.createLinearGradient(fp[2][0], fp[2][1], fp[0][0], fp[0][1]);
       fg.addColorStop(0, C.floorA); fg.addColorStop(1, C.floorB);
-      poly(ctx, fp, '#2b3f86');
+      poly(ctx, fp, '#e2d7c1');
       poly(ctx, fp, fg, 0.9);
 
       /* شبكة */
@@ -709,7 +730,9 @@
       ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.stroke();
 
       /* سجاد وأرضيات المناطق */
-      floorRect(ctx, 1.2, 1.2, 14.0, 15.9, C.rug);
+      floorRect(ctx, 1.15, 1.15, 14.15, 13.05, 'rgba(126,201,160,0.55)');
+      floorRect(ctx, 1.15, 1.15, 14.15, 13.05, 'rgba(255,255,255,0.10)');
+      floorRect(ctx, 15.9, 15.2, 22.9, 20.6, 'rgba(255,214,120,0.22)');
       coffeeCornerFloor(ctx);
       restaurantFloor(ctx);
 
@@ -723,7 +746,7 @@
       var sg = proj(6.2, 0.03, 2.35);
       ctx.save();
       ctx.font = '800 26px "Segoe UI", Tahoma, sans-serif';
-      ctx.fillStyle = 'rgba(223,232,255,0.9)';
+      ctx.fillStyle = 'rgba(70,84,120,0.85)';
       ctx.textAlign = 'center';
       ctx.fillText('MAWA', sg[0], sg[1]);
       ctx.restore();
@@ -754,6 +777,7 @@
       items.push({ k: COFFEE.x1 + COFFEE.y1, f: function () { coffeeCorner(ctx); } });
       items.push({ k: RESTO.x1 + RESTO.y1, f: function () { restaurant(ctx); } });
       items.push({ k: LOUNGE.x1 + LOUNGE.y1, f: function () { lounge(ctx); } });
+      items.push({ k: 3.4 + 15.1, f: function () { pingPong(ctx, 2.6, 14.4); } });
       [[0.35, 0.4, 1], [15.2, 1.2, 0.95], [15.2, 6.6, 0.9], [0.4, 15.6, 0.95], [14.6, 16.0, 0.9], [22.9, 15.4, 0.95], [0.4, 21.0, 0.85]]
         .forEach(function (p) { items.push({ k: p[0] + p[1], f: function () { plant(ctx, p[0], p[1], p[2]); } }); });
 

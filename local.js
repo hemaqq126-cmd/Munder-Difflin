@@ -5,17 +5,28 @@
 
   var KEY = 'mawa-hq-static-v1';
   var SEED = {
- "version": 2,
+ "version": 3,
  "createdAt": "2026-12-08T20:14:17.886Z",
  "agents": [
   {
-   "id": "ag_mxf50uu6k6adh",
-   "name": "طارق المنصور",
+   "id": "ag_instinct",
+   "name": "Instinct",
    "role": "المدير العام",
    "dept": "مكتب المدير",
-   "instructions": "تشرف على باقي الموظفين، تراجع التقارير قبل تسليمها، وتوزّع الأولويات اليومية.",
+   "instructions": "يدير الشركة: يوزّع الشغل، يتابع المهام والاجتماعات، وينفّذ طلبات صاحب الشركة بالكلام.",
    "slot": 0,
    "manager": true,
+   "status": "available",
+   "createdAt": "2026-12-08T20:14:17.886Z"
+  },
+  {
+   "id": "ag_mxf50uu6k6adh",
+   "name": "طارق المنصور",
+   "role": "مدير تطوير الأعمال",
+   "dept": "قسم العمليات",
+   "instructions": "يتابع الشراكات وتطوير الأعمال وتقارير الأداء.",
+   "slot": 7,
+   "manager": false,
    "status": "available",
    "createdAt": "2026-12-08T20:14:17.886Z"
   },
@@ -622,10 +633,39 @@
 
   var db = null;
 
+  /* ترقية البيانات القديمة: المدير بقى Instinct، وطارق نزل وسط الفريق */
+  function migrate(d) {
+    if ((Number(d.version) || 0) >= 3) return d;
+    var mgr = null, i;
+    for (i = 0; i < d.agents.length; i += 1) if (d.agents[i].manager) { mgr = d.agents[i]; break; }
+    if (mgr && mgr.name !== 'Instinct') {
+      var used = d.agents.map(function (a) { return a.slot; });
+      var free = 0;
+      while (used.indexOf(free) !== -1) free += 1;
+      mgr.manager = false;
+      mgr.role = '\u0645\u062f\u064a\u0631 \u062a\u0637\u0648\u064a\u0631 \u0627\u0644\u0623\u0639\u0645\u0627\u0644';
+      mgr.dept = '\u0642\u0633\u0645 \u0627\u0644\u0639\u0645\u0644\u064a\u0627\u062a';
+      mgr.slot = free;
+      if (!mgr.instructions) mgr.instructions = '\u064a\u062a\u0627\u0628\u0639 \u0627\u0644\u0634\u0631\u0627\u0643\u0627\u062a \u0648\u062a\u0637\u0648\u064a\u0631 \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0648\u062a\u0642\u0627\u0631\u064a\u0631 \u0627\u0644\u0623\u062f\u0627\u0621.';
+    }
+    var hasInstinct = d.agents.some(function (a) { return a.manager && a.name === 'Instinct'; });
+    if (!hasInstinct) {
+      d.agents.unshift({
+        id: 'ag_instinct', name: 'Instinct', role: '\u0627\u0644\u0645\u062f\u064a\u0631 \u0627\u0644\u0639\u0627\u0645',
+        dept: '\u0645\u0643\u062a\u0628 \u0627\u0644\u0645\u062f\u064a\u0631',
+        instructions: '\u064a\u062f\u064a\u0631 \u0627\u0644\u0634\u0631\u0643\u0629 \u0648\u064a\u0646\u0641\u0651\u0630 \u0637\u0644\u0628\u0627\u062a \u0635\u0627\u062d\u0628 \u0627\u0644\u0634\u0631\u0643\u0629 \u0628\u0627\u0644\u0643\u0644\u0627\u0645.',
+        slot: 0, manager: true, status: 'available', createdAt: nowISO()
+      });
+    }
+    d.version = 3;
+    return d;
+  }
+
   function ensure(d) {
     ['agents', 'tasks', 'meetings', 'reports', 'calls', 'posts', 'mentors', 'courses', 'platforms', 'skills', 'docs', 'activity'].forEach(function (k) {
       if (!Array.isArray(d[k])) d[k] = [];
     });
+    migrate(d);
     d.settings = Object.assign({ provider: '', apiKey: '', model: '' }, d.settings || {});
     d.settings.provider = '';
     d.settings.apiKey = '';
@@ -639,7 +679,10 @@
       if (raw) db = JSON.parse(raw);
     } catch (e) { db = null; }
     if (!db) db = ensure(clone(SEED));
-    return ensure(db);
+    var before = Number(db.version) || 0;
+    db = ensure(db);
+    if ((Number(db.version) || 0) !== before) save();
+    return db;
   }
 
   function save() {
@@ -888,7 +931,7 @@
     if (resource === 'agents') {
       if (method === 'POST' && !id) {
         if (!(body.name || '').trim() || !(body.role || '').trim()) fail('الاسم والدور مطلوبين');
-        if (d.agents.length >= 11) fail('المكاتب كلها مليانة (11 مكتب). شيل موظف أو وسّع المقر الأول.');
+        if (d.agents.length >= 16) fail('المكاتب كلها مليانة (16 مكتب). شيل موظف أو وسّع المقر الأول.');
         var used = d.agents.map(function (a) { return a.slot; });
         var slot = 0;
         while (used.indexOf(slot) !== -1) slot += 1;
