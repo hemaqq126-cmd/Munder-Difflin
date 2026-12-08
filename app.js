@@ -40,7 +40,7 @@
     offline: { ar: 'خارج الخدمة', cls: 'offline', color: '#6b7ba3' }
   };
 
-  var TASK_STATUS = { todo: 'قيد الانتظار', doing: 'قيد التنفيذ', done: 'مكتمل' };
+  var TASK_STATUS = { todo: 'قيد الانتظار', review: 'مستني موافقة', doing: 'قيد التنفيذ', done: 'مكتمل' };
 
   var NAV_TITLES = {
     departments: 'أقسام الشركة', system: 'نظام الشركة', meetings: 'اجتماع',
@@ -147,11 +147,12 @@
 
   function renderHud() {
     var agents = state.agents || [], tasks = state.tasks || [];
-    var working = agents.filter(function (a) {
+    var T = (state.data && state.data.totals) || null;
+    var working = (T && T.working != null) ? T.working : agents.filter(function (a) {
       return tasks.some(function (t) { return t.agentId === a.id && t.status === 'doing'; }) || a.status === 'busy';
     }).length;
-    var waiting = tasks.filter(function (t) { return t.status === 'todo'; }).length;
-    var done = tasks.filter(function (t) { return t.status === 'done'; }).length;
+    var waiting = (T && T.awaiting != null) ? T.awaiting : tasks.filter(function (t) { return t.status === 'todo'; }).length;
+    var done = (T && T.doneToday != null) ? T.doneToday : tasks.filter(function (t) { return t.status === 'done'; }).length;
     var e1 = document.getElementById('cnt-working'); if (e1) e1.textContent = working;
     var e2 = document.getElementById('cnt-await'); if (e2) e2.textContent = waiting;
     var e3 = document.getElementById('cnt-done'); if (e3) e3.textContent = done;
@@ -303,8 +304,24 @@
       groups[a.dept] = groups[a.dept] || [];
       groups[a.dept].push(a);
     });
+    var outlets = (state.data && state.data.outlets) || [];
+    function outletOf(name) {
+      for (var i = 0; i < outlets.length; i += 1) if (outlets[i].name === name) return outlets[i];
+      return null;
+    }
+    function fmtNum(n) {
+      if (n == null) return '—';
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
     var cards = Object.keys(groups).map(function (dept) {
-      return '<div class="card"><h3>' + esc(dept) + ' <span class="pill">' + groups[dept].length + ' موظف</span></h3>' +
+      var o = outletOf(dept);
+      var stats = o ? '<div class="dept-stats">' +
+        '<span>اتنشر: <b>' + fmtNum(o.published) + '</b></span>' +
+        '<span>مشاهدات: <b>' + fmtNum(o.views) + '</b></span>' +
+        (o.latestVideo ? '<span>آخر فيديو: <b>' + esc(o.latestVideo.title) + '</b> ' + fmtNum(o.latestVideo.views) + '</span>' : '') +
+        '<span>النهاردة: <b>' + esc(o.todayLabel || '—') + '</b></span>' +
+        '</div>' : '';
+      return '<div class="card"><h3>' + esc(dept) + ' <span class="pill">' + groups[dept].length + ' موظف</span></h3>' + stats +
         groups[dept].map(function (a) {
           var st = STATUS[a.status] || STATUS.available;
           return '<div class="kv"><span><span class="dot ' + st.cls + '" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + st.color + ';margin-inline-end:6px"></span>' +
@@ -759,7 +776,9 @@
   }
   tickClock();
   setInterval(tickClock, 30000);
-  loadState().then(function () {
+  (window.MawaLocal && window.MawaLocal.loadData ? window.MawaLocal.loadData() : Promise.resolve(null))
+    .then(function () { return loadState(); })
+    .then(function () {
     var hash = location.hash.replace(/^#\/?/, '');
     if (hash.indexOf('agent/') === 0) {
       setView('office');

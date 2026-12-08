@@ -705,6 +705,7 @@
   function publicState() {
     var d = load();
     return {
+      data: d.data || null,
       agents: d.agents,
       tasks: d.tasks.slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }),
       meetings: d.meetings.slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }),
@@ -1118,9 +1119,61 @@
     fail('مسار غير معروف: ' + path);
   }
 
+
+  /* ---- data.json: أرقام الشركة الحقيقية، ولو الملف مش موجود بنرجع للبيانات المحلية ---- */
+  var DATA_URL = 'data.json';
+
+  function taskStatus(s) {
+    if (s === 'review') return 'review';
+    if (s === 'done') return 'done';
+    if (s === 'doing' || s === 'busy') return 'doing';
+    return 'todo';
+  }
+
+  function applyData(json) {
+    if (!json || !Array.isArray(json.outlets) || !Array.isArray(json.people)) return false;
+    var d = load();
+    d.data = json;
+    var key = String(json.version || '') + '|' + String(json.updatedAt || '');
+    if (d.dataVersion === key) { save(); return true; }
+    var stamp = json.updatedAt ? (json.updatedAt + 'T00:00:00.000Z') : nowISO();
+    d.agents = json.people.map(function (p) {
+      return {
+        id: p.id, name: p.name, role: p.role, dept: p.outlet || 'قسم عام',
+        instructions: '', slot: (p.slot != null ? p.slot : null),
+        manager: !!p.manager, status: p.status || 'available', createdAt: stamp
+      };
+    });
+    d.tasks = (json.tasks || []).map(function (t) {
+      return {
+        id: t.id, title: t.title, detail: '', agentId: t.owner || '',
+        status: taskStatus(t.status), dueAt: t.due || '', createdAt: stamp
+      };
+    });
+    var nameOf = {};
+    json.people.forEach(function (p) { nameOf[p.id] = p.name; });
+    d.docs = (json.deliverables || []).map(function (x) {
+      return { id: x.id, title: x.title, type: x.kind || 'ملف', dept: x.outlet || '',
+        owner: nameOf[x.owner] || x.owner || '', link: '', notes: '', createdAt: stamp };
+    });
+    d.dataVersion = key;
+    db = ensure(d);
+    save();
+    return true;
+  }
+
+  function loadData() {
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (json) { return applyData(json) ? json : null; })
+      .catch(function () { return null; });
+  }
+
   window.MawaLocal = {
     api: api,
     state: publicState,
+    loadData: loadData,
     reset: function () {
       db = ensure(clone(SEED));
       save();

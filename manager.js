@@ -731,7 +731,7 @@
     if (d.indexOf('الإنتاج') >= 0) return '#63d9b4';
     return '#93a3c6';
   }
-  var STATUS_AR = { todo: 'قيد الانتظار', doing: 'قيد التنفيذ', done: 'مكتمل' };
+  var STATUS_AR = { todo: 'قيد الانتظار', review: 'مستني موافقة', doing: 'قيد التنفيذ', done: 'مكتمل' };
 
   function loadLog() {
     try { var raw = localStorage.getItem(LOG_KEY); if (raw) log = JSON.parse(raw) || []; } catch (e) { log = []; }
@@ -833,8 +833,16 @@
     if (m === 'dept') {
       var st = ctx().getState();
       var n = (st.agents || []).filter(function (a) { return a.dept === curDept; }).length;
+      var outs = (st.data && st.data.outlets) || [];
+      var o = null;
+      for (var oi = 0; oi < outs.length; oi += 1) if (outs[oi].name === curDept) o = outs[oi];
+      var extra = '';
+      if (o) {
+        var vw = (o.views == null) ? '—' : String(o.views).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        extra = ' · ' + o.published + ' فيديو · ' + vw + ' مشاهدة' + (o.todayLabel ? ' · ' + o.todayLabel : '');
+      }
       if (title) title.textContent = curDept || 'قسم';
-      if (sub) sub.textContent = n + ' عضو · اضغط على حد تكلمه';
+      if (sub) sub.textContent = n + ' عضو' + extra + ' · اضغط على حد تكلمه';
       var sec = $('sec-tasks'); if (sec) sec.textContent = 'مهام القسم';
       var sec2 = $('sec-docs'); if (sec2) sec2.textContent = 'تسليمات القسم';
     } else {
@@ -860,6 +868,8 @@
   function openPanel() {
     var p = $('panel');
     if (p) p.hidden = false;
+    var sc = $('panel-scrim');
+    if (sc) sc.hidden = false;
     if (mode === 'chat') {
       var body = $('panel-body');
       if (body) body.scrollTop = 0;
@@ -867,7 +877,10 @@
       if (lg2) lg2.scrollTop = lg2.scrollHeight;
     }
   }
-  function closePanel() { var p = $('panel'); if (p) p.hidden = true; }
+  function closePanel() {
+    var p = $('panel'); if (p) p.hidden = true;
+    var sc = $('panel-scrim'); if (sc) sc.hidden = true;
+  }
 
   var busy = false;
   async function send(text) {
@@ -965,7 +978,7 @@
         if (window.MawaOffice) window.MawaOffice.focus(team.getAttribute('data-team-agent'));
         return;
       }
-      if (e.target.closest('#panel-close')) { e.preventDefault(); closePanel(); }
+      if (e.target.closest('#panel-close') || e.target.closest('#panel-scrim')) { e.preventDefault(); closePanel(); }
     });
 
     setupMic();
@@ -983,6 +996,18 @@
     reset: function () { log = []; pending = null; saveLog(); push('mgr', WELCOME); }
   };
 
+  function bootSheet() {
+    try {
+      if (window.matchMedia && window.matchMedia('(max-width: 860px) and (orientation: portrait)').matches) {
+        var p = document.getElementById('panel');
+        if (p) p.hidden = true;
+        var sc = document.getElementById('panel-scrim');
+        if (sc) sc.hidden = true;
+      }
+    } catch (e) {}
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+  bootSheet();
 })();

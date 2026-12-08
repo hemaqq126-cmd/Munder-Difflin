@@ -502,10 +502,11 @@
       var list = (state.agents || []);
       var seen = {};
       list.forEach(function (a) { seen[a.id] = true; });
-      /* موظفين جداد */
+      /* موظفين جداد: أول تحميل يبدأوا قاعدين على مكاتبهم، وأي حد جديد بعد كده يدخل من الباب */
+      var fromDoor = agents.length > 0;
       list.forEach(function (a, i) {
         var ex = agents.filter(function (o) { return o.id === a.id; })[0];
-        if (!ex) { spawn(a, i, initialised); return; }
+        if (!ex) { spawn(a, i, fromDoor); return; }
         ex.name = a.name; ex.dept = a.dept; ex.role = a.role; ex.status = a.status;
         ex.color = deptColor(a.dept);
         if (a.status === 'offline' && ex.mode !== 'gone' && ex.mode !== 'walking-out') {
@@ -546,7 +547,7 @@
           }
           var dx = tgt.x - a.x, dy = tgt.y - a.y;
           var dist = Math.hypot(dx, dy);
-          var speed = 2.0;
+          var speed = 2.7;
           if (dist < 0.06) { a.path.shift(); return; }
           a.x += (dx / dist) * speed * dt;
           a.y += (dy / dist) * speed * dt;
@@ -784,7 +785,7 @@
       agents.forEach(function (a) {
         if (a.mode === 'gone') return;
         var sel = selected && selected.id === a.id;
-        items.push({ k: a.x + a.y + 0.12, f: function () { drawAgent(ctx, a, tSec, sel); } });
+        items.push({ k: a.x + a.y + (a.seated ? 2.6 : 0.12), f: function () { drawAgent(ctx, a, tSec, sel); } });
       });
 
       items.sort(function (p, q) { return p.k - q.k; });

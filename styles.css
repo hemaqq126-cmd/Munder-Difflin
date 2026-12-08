@@ -727,3 +727,80 @@ table.simple td { border-bottom: 1px solid rgba(30, 42, 64, 0.07); }
   .panel-body { max-height: 46vh; }
   .mgr-log { max-height: 32vh; }
 }
+
+/* ================= الموبايل: المكتب عريض + البانل بيتزحلق من اليمين ================= */
+.panel-scrim { display: none; }
+
+@media (max-width: 860px) and (orientation: portrait) {
+  html { height: 100%; }
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { flex: 0 0 auto; height: auto; flex-wrap: nowrap; padding: 6px 10px; gap: 8px; }
+  .topstats { display: none; }
+  .topmeta { margin-inline-start: auto; }
+  main { flex: 1 1 auto; min-height: 0; height: auto; flex-direction: column; overflow: hidden; }
+  .sidebar { width: 100%; flex: 0 0 auto; border-inline-start: 0; border-bottom: 1px solid var(--line); }
+  .nav { display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 6px 8px; }
+  .nav-item { width: auto; flex: 0 0 auto; margin: 0; white-space: nowrap; padding: 6px 10px; font-size: 11.5px; }
+  .sidebar-foot { display: none; }
+  .stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+  .view { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
+  .view.active { display: block; }
+  #office-view { overflow: hidden; }
+  .scene-wrap { position: absolute; inset: 0; height: auto; min-height: 0; }
+  #page-view { padding: 12px 10px 28px; }
+  .bottombar { display: none; }
+  .hud-top { top: 8px; inset-inline-start: 8px; }
+  .hud-pill, .hud-filter { font-size: 10px; padding: 4px 8px; }
+  .hud-filters { max-width: calc(100vw - 16px); overflow-x: auto; flex-wrap: nowrap; }
+  .zoombar { bottom: 8px; inset-inline-start: 8px; }
+  .scene-card { inset-inline: 8px; width: auto; bottom: 8px; }
+  .panel { position: fixed; top: 0; bottom: 0; right: 0; left: auto; width: min(88vw, 380px);
+    max-width: none; max-height: none; margin: 0; border-radius: 16px 0 0 16px; z-index: 80;
+    animation: sheetIn 0.2s ease both; }
+  .panel[hidden] { display: none; }
+  .panel-body { max-height: none; }
+  .mgr-log { max-height: 42vh; }
+  .panel-scrim { display: block; position: fixed; inset: 0; background: rgba(12, 18, 32, 0.45); z-index: 75; }
+  .panel-scrim[hidden] { display: none; }
+}
+@keyframes sheetIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+@media (max-width: 860px) and (orientation: landscape) {
+  html, body { height: 100%; overflow: hidden; }
+  body { overflow: hidden; }
+  .topbar { height: 50px; flex-wrap: nowrap; padding: 4px 10px; }
+  .topstats { display: none; }
+  main { flex-direction: row; height: calc(100% - 50px); overflow: hidden; }
+  .sidebar { width: 168px; flex: 0 0 168px; border-inline-start: 1px solid var(--line); border-bottom: 0; }
+  .nav { display: block; overflow-y: auto; padding: 5px; }
+  .nav-item { width: 100%; padding: 6px 8px; font-size: 11px; }
+  .sidebar-foot { display: none; }
+  .stage { flex: 1 1 auto; position: relative; overflow: hidden; }
+  .view { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
+  .scene-wrap { position: absolute; inset: 0; height: auto; }
+  .panel { position: absolute; top: 8px; bottom: 8px; right: 8px; left: auto; width: 292px; margin: 0; }
+  #page-view { padding: 12px; }
+  .hud-pill, .hud-filter { font-size: 10px; padding: 4px 8px; }
+  .bottombar { display: none; }
+}
+
+/* ---- ديسكتوب واسع: البانل أعرض والعدادات ما تدخلش تحته ---- */
+@media (min-width: 861px) {
+  .hud-top { max-width: calc(100% - 384px); }
+}
+@media (min-width: 1500px) {
+  .panel { width: 392px; }
+  .hud-top { max-width: calc(100% - 432px); }
+  .mgr-msg { font-size: 12.5px; }
+}
+
+.dept-stats { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0 10px; font-size: 11.5px; color: var(--muted); }
+.dept-stats b { color: var(--text); font-weight: 700; }
+
+/* ---- تثبيت أماكن عناصر المشهد: العدادات شمال، الزووم شمال، والبانل يمين ---- */
+.hud-top { inset-inline-start: auto; inset-inline-end: auto; left: 12px; right: auto; }
+.zoombar { inset-inline-start: auto; inset-inline-end: auto; left: 12px; right: auto; }
+@media (max-width: 860px) and (orientation: portrait) {
+  .hud-top { inset-inline-start: auto; inset-inline-end: auto; left: 8px; right: auto; }
+  .zoombar { inset-inline-start: auto; inset-inline-end: auto; left: 8px; right: auto; }
+}

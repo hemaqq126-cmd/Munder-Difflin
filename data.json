@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08",
+  "company": {
+    "name": "MAWA",
+    "owner": "إبراهيم قطب",
+    "tagline": "محتوى قصير على السوشيال، أربع قنوات"
+  },
+  "totals": {
+    "views": 1946,
+    "published": 4,
+    "working": 3,
+    "awaiting": 2,
+    "doneToday": 2
+  },
+  "outlets": [
+    {
+      "id": "makantish",
+      "name": "مكنتش تعرف",
+      "color": "#7b61d8",
+      "platforms": [
+        "تيك توك",
+        "ريلز",
+        "شورتس"
+      ],
+      "published": 4,
+      "views": 1946,
+      "todayStatus": "published",
+      "todayLabel": "اتنشر النهاردة",
+      "latestVideo": {
+        "title": "الصرصور",
+        "views": 944,
+        "publishedAt": "2026-12-07"
+      }
+    },
+    {
+      "id": "abuoud",
+      "name": "أبو عود",
+      "color": "#e8892c",
+      "platforms": [
+        "تيك توك",
+        "ريلز"
+      ],
+      "published": 3,
+      "views": null,
+      "todayStatus": "awaiting",
+      "todayLabel": "مستني موافقة",
+      "latestVideo": {
+        "title": "دفعة أبو عود الأولى",
+        "views": null,
+        "publishedAt": "2026-12-06"
+      }
+    },
+    {
+      "id": "sunnysprouts",
+      "name": "Sunny Sprouts",
+      "color": "#2fae63",
+      "platforms": [
+        "ريلز",
+        "تيك توك"
+      ],
+      "published": 2,
+      "views": null,
+      "todayStatus": "working",
+      "todayLabel": "تحت الشغل",
+      "latestVideo": {
+        "title": "دفعة Sunny Sprouts الأولى",
+        "views": null,
+        "publishedAt": "2026-12-05"
+      }
+    },
+    {
+      "id": "elanak",
+      "name": "إعلانك علينا",
+      "color": "#4b62e8",
+      "platforms": [
+        "تيك توك",
+        "ريلز"
+      ],
+      "published": 0,
+      "views": null,
+      "todayStatus": "planned",
+      "todayLabel": "في الخطة",
+      "latestVideo": null
+    }
+  ],
+  "videos": [
+    {
+      "id": "v1",
+      "outlet": "makantish",
+      "title": "الصرصور",
+      "views": 944,
+      "publishedAt": "2026-12-07"
+    },
+    {
+      "id": "v2",
+      "outlet": "makantish",
+      "title": "أبرد مكان",
+      "views": 458,
+      "publishedAt": "2026-12-05"
+    },
+    {
+      "id": "v3",
+      "outlet": "makantish",
+      "title": "الموزة",
+      "views": 398,
+      "publishedAt": "2026-12-03"
+    },
+    {
+      "id": "v4",
+      "outlet": "makantish",
+      "title": "الصحرا",
+      "views": 146,
+      "publishedAt": "2026-12-01"
+    }
+  ],
+  "people": [
+    {
+      "id": "ag_instinct",
+      "name": "Instinct",
+      "role": "المدير العام",
+      "outlet": "مكتب المدير",
+      "manager": true,
+      "slot": 0,
+      "status": "available"
+    },
+    {
+      "id": "ag_script",
+      "name": "كريم مصطفى",
+      "role": "سكربت",
+      "outlet": "مكنتش تعرف",
+      "slot": 1,
+      "status": "busy"
+    },
+    {
+      "id": "ag_voice",
+      "name": "منة الله سامي",
+      "role": "صوت / فويس أوفر",
+      "outlet": "مكنتش تعرف",
+      "slot": 2,
+      "status": "busy"
+    },
+    {
+      "id": "ag_edit",
+      "name": "أحمد فتحي",
+      "role": "مونتاج",
+      "outlet": "مكنتش تعرف",
+      "slot": 3,
+      "status": "busy"
+    },
+    {
+      "id": "ag_publish",
+      "name": "سارة عبد الله",
+      "role": "نشر",
+      "outlet": "مكنتش تعرف",
+      "slot": 4,
+      "status": "available"
+    },
+    {
+      "id": "ag_review",
+      "name": "طارق المنصور",
+      "role": "مراجعة",
+      "outlet": "أبو عود",
+      "slot": 5,
+      "status": "busy"
+    },
+    {
+      "id": "ag_design",
+      "name": "ندى عاطف",
+      "role": "تصميم",
+      "outlet": "Sunny Sprouts",
+      "slot": 6,
+      "status": "available"
+    },
+    {
+      "id": "ag_edit2",
+      "name": "يوسف رافي",
+      "role": "مونتاج",
+      "outlet": "Sunny Sprouts",
+      "slot": 7,
+      "status": "busy"
+    },
+    {
+      "id": "ag_elan",
+      "name": "محمود عبد الله",
+      "role": "نشر وإعلانات",
+      "outlet": "إعلانك علينا",
+      "slot": 8,
+      "status": "available"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "سكربت حلقة جديدة لمكنتش تعرف",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_script",
+      "status": "doing",
+      "due": "2026-12-09"
+    },
+    {
+      "id": "t2",
+      "title": "فويس أوفر حلقة أبو عود",
+      "outlet": "أبو عود",
+      "owner": "ag_voice",
+      "status": "review",
+      "due": "2026-12-09"
+    },
+    {
+      "id": "t3",
+      "title": "مونتاج دفعة Sunny Sprouts",
+      "outlet": "Sunny Sprouts",
+      "owner": "ag_edit2",
+      "status": "doing",
+      "due": "2026-12-10"
+    },
+    {
+      "id": "t4",
+      "title": "نشر فيديو الصرصور على التيك توك",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_publish",
+      "status": "done",
+      "due": "2026-12-08"
+    },
+    {
+      "id": "t5",
+      "title": "مراجعة سكربت الحلقة الجاية",
+      "outlet": "أبو عود",
+      "owner": "ag_review",
+      "status": "review",
+      "due": "2026-12-09"
+    },
+    {
+      "id": "t6",
+      "title": "تصميم غلاف حلقة الصحرا",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_design",
+      "status": "done",
+      "due": "2026-12-08"
+    },
+    {
+      "id": "t7",
+      "title": "تجهيز أول دفعة إعلانك علينا",
+      "outlet": "إعلانك علينا",
+      "owner": "ag_elan",
+      "status": "doing",
+      "due": "2026-12-11"
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "d1",
+      "title": "الصرصور.mp4",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_edit",
+      "kind": "فيديو",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "d2",
+      "title": "أبرد مكان.mp4",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_edit",
+      "kind": "فيديو",
+      "date": "2026-12-05"
+    },
+    {
+      "id": "d3",
+      "title": "الموزة.mp4",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_edit",
+      "kind": "فيديو",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "d4",
+      "title": "الصحرا.mp4",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_edit",
+      "kind": "فيديو",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "d5",
+      "title": "أبو عود — دفعة 1.mp4",
+      "outlet": "أبو عود",
+      "owner": "ag_review",
+      "kind": "فيديو",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "d6",
+      "title": "Sunny Sprouts — دفعة 1.mp4",
+      "outlet": "Sunny Sprouts",
+      "owner": "ag_edit2",
+      "kind": "فيديو",
+      "date": "2026-12-05"
+    }
+  ]
+}
