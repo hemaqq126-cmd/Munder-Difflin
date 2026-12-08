@@ -324,8 +324,11 @@
       return '<div class="card"><h3>' + esc(dept) + ' <span class="pill">' + groups[dept].length + ' موظف</span></h3>' + stats +
         groups[dept].map(function (a) {
           var st = STATUS[a.status] || STATUS.available;
+          var cur = (state.tasks || []).filter(function (t) { return t.agentId === a.id && t.status === 'doing'; })[0];
           return '<div class="kv"><span><span class="dot ' + st.cls + '" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + st.color + ';margin-inline-end:6px"></span>' +
-            esc(a.name) + ' — ' + esc(a.role) + '</span><button class="btn btn-sm" data-action="open-agent" data-id="' + a.id + '">افتح</button></div>';
+            '<b>' + esc(a.name) + '</b> — ' + esc(a.role) +
+            '<span class="kv-task">' + (cur ? ' · شغال على: ' + esc(cur.title) : (a.duty ? ' · ' + esc(a.duty) : ' · مفيش مهمة مفتوحة')) + '</span>' +
+            '</span><button class="btn btn-sm" data-action="open-agent" data-id="' + a.id + '">افتح</button></div>';
         }).join('') + '</div>';
     }).join('');
     return pageHead('أقسام الشركة', 'كل قسم وموظفينه وحالتهم دلوقتي',
@@ -473,6 +476,7 @@
       '<h2 class="dw-name">' + esc(a.name) + '</h2>' +
       '<p class="dw-role">' + esc(a.role) + ' · ' + esc(a.dept) + '</p>' +
       '<div class="dw-status"><span class="dot ' + st.cls + '"></span>' + st.ar + '</div>' +
+      '<div class="dw-now">شغال دلوقتي على: <b>' + esc((tasks.filter(function (t) { return t.status === 'doing'; })[0] || {}).title || (a.duty || 'مفيش مهمة مفتوحة')) + '</b></div>' +
       '</div><button class="icon-btn" data-action="close-drawer" aria-label="قفل">✕</button></div>' +
       '<div class="drawer-body">' +
       '<div class="dw-section"><h4>تعليمات الموظف</h4>' +

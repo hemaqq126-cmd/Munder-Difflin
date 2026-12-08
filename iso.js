@@ -851,11 +851,14 @@
         if (sx < -80 || sx > w + 80 || sy < -40 || sy > h + 60) return;
         var isSel = selected && selected.id === a.id;
         var dot = a.status === 'busy' ? '#ffa94d' : a.status === 'meeting' ? '#b197fc' : a.status === 'offline' ? '#6b7ba3' : '#4ade80';
-        ctx.font = (isSel ? '800 ' : '700 ') + '11px "Noto Sans Arabic", Tahoma, sans-serif';
         var name = a.name || '';
+        var role = a.role || '';
+        ctx.font = (isSel ? '800 ' : '700 ') + '11px "Noto Sans Arabic", Tahoma, sans-serif';
         var tw = ctx.measureText(name).width;
-        var bw = tw + 26;
-        var bh = 17;
+        ctx.font = '600 9px "Noto Sans Arabic", Tahoma, sans-serif';
+        var rw = role ? ctx.measureText(role).width : 0;
+        var bw = Math.max(tw, rw) + 26;
+        var bh = role ? 28 : 17;
         /* ما نرسمش اسم فوق اسم */
         var rect = { x: sx - bw / 2, y: sy - bh, w: bw, h: bh + 3 };
         var clash = boxes.some(function (r) {
@@ -871,7 +874,15 @@
         ctx.fillStyle = dot;
         ctx.beginPath(); ctx.arc(sx + bw / 2 - 9, sy - bh / 2, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#e6edff';
-        ctx.fillText(name, sx - 3, sy - 4.5);
+        if (role) {
+          ctx.font = (isSel ? '800 ' : '700 ') + '11px "Noto Sans Arabic", Tahoma, sans-serif';
+          ctx.fillText(name, sx - 3, sy - bh + 12);
+          ctx.font = '600 9px "Noto Sans Arabic", Tahoma, sans-serif';
+          ctx.fillStyle = '#9fb0d4';
+          ctx.fillText(role, sx - 3, sy - 3);
+        } else {
+          ctx.fillText(name, sx - 3, sy - 4.5);
+        }
       });
       ctx.restore();
     }

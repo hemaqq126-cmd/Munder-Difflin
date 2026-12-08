@@ -816,10 +816,12 @@
     var team = (st.agents || []).filter(function (a) { return a.dept === curDept; });
     box.innerHTML = '<div class="panel-sec">الفريق</div>' + (team.length ? team.map(function (a) {
       var t = (st.tasks || []).filter(function (k) { return k.agentId === a.id && k.status === 'doing'; })[0];
-      var stt = a.status === 'meeting' ? 'في اجتماع' : a.status === 'offline' ? 'خارج الخدمة' : (t ? 'شغال على مهمة' : 'متاح');
+      var stt = a.status === 'meeting' ? 'في اجتماع' : a.status === 'offline' ? 'خارج الخدمة' : (t ? 'شغال' : 'متاح');
+      var now = t ? ('شغال على: ' + t.title) : (a.duty || 'مفيش مهمة مفتوحة');
       return '<div class="p-team" data-team-agent="' + esc(a.id) + '">' +
         '<span class="p-av" style="background:' + deptHex(a.dept) + '">' + esc((a.name || '?').slice(0, 1)) + '</span>' +
-        '<div><div class="nm">' + esc(a.name) + '</div><div class="rl">' + esc(a.role) + '</div></div>' +
+        '<div class="p-info"><div class="nm">' + esc(a.name) + '</div><div class="rl">' + esc(a.role) + '</div>' +
+        '<div class="tk">' + esc(now) + '</div></div>' +
         '<span class="st">' + esc(stt) + '</span></div>';
     }).join('') : '<div class="p-empty">مفيش حد في القسم ده.</div>');
   }

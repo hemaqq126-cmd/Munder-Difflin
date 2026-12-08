@@ -9,7 +9,7 @@
   "totals": {
     "views": 1946,
     "published": 4,
-    "working": 3,
+    "working": 4,
     "awaiting": 2,
     "doneToday": 2
   },
@@ -122,7 +122,8 @@
       "outlet": "مكتب المدير",
       "manager": true,
       "slot": 0,
-      "status": "available"
+      "status": "available",
+      "duty": "يدير الشغل ويوزّع المهام ويتابع كل قناة"
     },
     {
       "id": "ag_script",
@@ -130,7 +131,8 @@
       "role": "سكربت",
       "outlet": "مكنتش تعرف",
       "slot": 1,
-      "status": "busy"
+      "status": "busy",
+      "duty": "يكتب سكربتات مكنتش تعرف"
     },
     {
       "id": "ag_voice",
@@ -138,7 +140,8 @@
       "role": "صوت / فويس أوفر",
       "outlet": "مكنتش تعرف",
       "slot": 2,
-      "status": "busy"
+      "status": "busy",
+      "duty": "فويس أوفر لكل الحلقات"
     },
     {
       "id": "ag_edit",
@@ -146,7 +149,8 @@
       "role": "مونتاج",
       "outlet": "مكنتش تعرف",
       "slot": 3,
-      "status": "busy"
+      "status": "busy",
+      "duty": "مونتاج حلقات مكنتش تعرف"
     },
     {
       "id": "ag_publish",
@@ -154,7 +158,8 @@
       "role": "نشر",
       "outlet": "مكنتش تعرف",
       "slot": 4,
-      "status": "available"
+      "status": "available",
+      "duty": "ينشر على التيك توك والريلز ويظبط المواعيد"
     },
     {
       "id": "ag_review",
@@ -162,7 +167,8 @@
       "role": "مراجعة",
       "outlet": "أبو عود",
       "slot": 5,
-      "status": "busy"
+      "status": "busy",
+      "duty": "يراجع السكربتات والفيديوهات قبل النشر"
     },
     {
       "id": "ag_design",
@@ -170,7 +176,8 @@
       "role": "تصميم",
       "outlet": "Sunny Sprouts",
       "slot": 6,
-      "status": "available"
+      "status": "available",
+      "duty": "تصميم الأغلفة والصور"
     },
     {
       "id": "ag_edit2",
@@ -178,7 +185,8 @@
       "role": "مونتاج",
       "outlet": "Sunny Sprouts",
       "slot": 7,
-      "status": "busy"
+      "status": "busy",
+      "duty": "مونتاج دفعات Sunny Sprouts"
     },
     {
       "id": "ag_elan",
@@ -186,7 +194,8 @@
       "role": "نشر وإعلانات",
       "outlet": "إعلانك علينا",
       "slot": 8,
-      "status": "available"
+      "status": "available",
+      "duty": "يجهّز شغل إعلانك علينا"
     }
   ],
   "tasks": [
@@ -244,6 +253,30 @@
       "outlet": "إعلانك علينا",
       "owner": "ag_elan",
       "status": "doing",
+      "due": "2026-12-11"
+    },
+    {
+      "id": "t8",
+      "title": "فويس أوفر حلقة مكنتش تعرف الجديدة",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_voice",
+      "status": "doing",
+      "due": "2026-12-10"
+    },
+    {
+      "id": "t9",
+      "title": "نشر دفعة أبو عود على التيك توك",
+      "outlet": "أبو عود",
+      "owner": "ag_review",
+      "status": "todo",
+      "due": "2026-12-10"
+    },
+    {
+      "id": "t10",
+      "title": "مراجعة مونتاج Sunny Sprouts قبل النشر",
+      "outlet": "Sunny Sprouts",
+      "owner": "ag_publish",
+      "status": "todo",
       "due": "2026-12-11"
     }
   ],

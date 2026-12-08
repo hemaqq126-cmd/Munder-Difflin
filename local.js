@@ -1140,7 +1140,7 @@
     d.agents = json.people.map(function (p) {
       return {
         id: p.id, name: p.name, role: p.role, dept: p.outlet || 'قسم عام',
-        instructions: '', slot: (p.slot != null ? p.slot : null),
+        duty: p.duty || '', instructions: p.duty || '', slot: (p.slot != null ? p.slot : null),
         manager: !!p.manager, status: p.status || 'available', createdAt: stamp
       };
     });
