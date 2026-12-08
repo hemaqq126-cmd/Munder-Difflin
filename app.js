@@ -9,7 +9,7 @@
     stats: { agents: 0, activeTasks: 0, doneTasks: 0, reports: 0 }
   };
   var currentView = 'office';
-  var zoom = 1, panX = 0, panY = 0, fitted = false;
+  var office = null;
   var lastSignature = '';
   var lastPageSig = '';
   var pollTimer = null;
@@ -138,42 +138,22 @@
     }).join('');
   }
 
-  // ---------------- مشهد المكتب ----------------
+  // ---------------- مشهد المكتب الحيّ ----------------
   function renderOffice() {
-    var scene = document.getElementById('scene');
-    var out = window.MawaIso.render(state);
-    var html = out.svg;
-    var labels = out.labels.map(function (l) {
-      var st = STATUS[l.status] || STATUS.available;
-      return '<div class="agent-label" data-agent="' + l.id + '" style="left:' + l.x.toFixed(1) + 'px;top:' + l.y.toFixed(1) + 'px">' +
-        '<div class="al-name"><span class="dot ' + st.cls + '"></span>' + esc(l.name) + '</div>' +
-        '<div class="al-dept">' + esc(l.dept) + '</div></div>';
-    }).join('');
-    var tags = out.tags.map(function (t) {
-      return '<div class="scene-tag" style="left:' + t.x.toFixed(1) + 'px;top:' + t.y.toFixed(1) + 'px">' + esc(t.text) + '</div>';
-    }).join('');
-    scene.innerHTML = html + tags + labels;
-    if (!fitted) {
-      fitted = true;
-      fitScene();
-    } else {
-      applyTransform();
+    var canvas = document.getElementById('scene');
+    if (!canvas) return;
+    if (!office) {
+      office = window.MawaIso.mount(canvas, {
+        onProfile: function (id) { openAgent(id); }
+      });
+      window.MawaOffice = office;
     }
+    office.setState(state);
   }
 
-  function fitScene() {
-    var wrap = document.getElementById('scene-wrap');
-    var sw = window.MawaIso.WIDTH, sh = window.MawaIso.HEIGHT;
-    var scale = Math.min((wrap.clientWidth - 24) / sw, (wrap.clientHeight - 16) / sh);
-    zoom = Math.max(0.35, Math.min(1.25, scale));
-    panX = (wrap.clientWidth - sw * zoom) / 2;
-    panY = (wrap.clientHeight - sh * zoom) / 2;
-    applyTransform();
-  }
-
-  function applyTransform() {
-    var scene = document.getElementById('scene');
-    scene.style.transform = 'translate(' + panX.toFixed(1) + 'px,' + panY.toFixed(1) + 'px) scale(' + zoom.toFixed(3) + ')';
+  function focusAgentInScene(id) {
+    if (!office) renderOffice();
+    if (office) office.focus(id);
   }
 
   // ---------------- الصفحات ----------------
@@ -604,7 +584,11 @@
       return;
     }
     var label = e.target.closest('[data-agent]');
-    if (label) { openAgent(label.dataset.agent); return; }
+    if (label) {
+      if (label.classList.contains('chip')) focusAgentInScene(label.dataset.agent);
+      openAgent(label.dataset.agent);
+      return;
+    }
     var navItem = e.target.closest('.nav-item');
     if (navItem) { setView(navItem.dataset.view); }
   });
@@ -616,40 +600,16 @@
     if (item) item.classList.toggle('on', e.target.checked);
   });
 
-  // تكبير وتصغير وتحريك المشهد
+  // تكبير وتصغير المشهد (المحرّك بيتعامل مع السحب والعجلة بنفسه)
   document.getElementById('zoom-in').addEventListener('click', function () {
-    zoom = Math.min(2.2, zoom + 0.12); applyTransform();
+    if (office) office.zoomBy(1.28);
   });
   document.getElementById('zoom-out').addEventListener('click', function () {
-    zoom = Math.max(0.3, zoom - 0.12); applyTransform();
+    if (office) office.zoomBy(1 / 1.28);
   });
-  document.getElementById('zoom-reset').addEventListener('click', fitScene);
-
-  (function enablePan() {
-    var wrap = document.getElementById('scene-wrap');
-    var dragging = false, sx = 0, sy = 0, startX = 0, startY = 0;
-    wrap.addEventListener('mousedown', function (e) {
-      if (e.target.closest('.agent-label') || e.target.closest('[data-agent]')) return;
-      dragging = true; sx = e.clientX; sy = e.clientY; startX = panX; startY = panY;
-      wrap.classList.add('dragging');
-    });
-    window.addEventListener('mousemove', function (e) {
-      if (!dragging) return;
-      panX = startX + (e.clientX - sx);
-      panY = startY + (e.clientY - sy);
-      applyTransform();
-    });
-    window.addEventListener('mouseup', function () {
-      dragging = false;
-      wrap.classList.remove('dragging');
-    });
-    wrap.addEventListener('wheel', function (e) {
-      if (!e.ctrlKey) return;
-      e.preventDefault();
-      zoom = Math.min(2.2, Math.max(0.3, zoom - e.deltaY * 0.0015));
-      applyTransform();
-    }, { passive: false });
-  })();
+  document.getElementById('zoom-reset').addEventListener('click', function () {
+    if (office) office.unfocus();
+  });
 
   document.getElementById('btn-activity').addEventListener('click', function () { setView('system'); });
 
@@ -657,18 +617,7 @@
     b.addEventListener('click', function () {
       document.querySelectorAll('.legend-item').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
-      var f = b.dataset.filter;
-      document.querySelectorAll('.agent-label').forEach(function (l) { l.style.display = ''; });
-      if (f === 'manager') {
-        var mgr = state.agents.filter(function (a) { return a.manager; })[0];
-        document.querySelectorAll('.agent-label').forEach(function (l) {
-          l.style.display = (mgr && l.dataset.agent === mgr.id) ? '' : 'none';
-        });
-      } else if (f === 'meeting') {
-        document.querySelectorAll('.agent-label').forEach(function (l) {
-          l.style.display = l.querySelector('.dot.meeting') ? '' : 'none';
-        });
-      }
+      if (office) office.setFilter(b.dataset.filter);
     });
   });
 
@@ -689,7 +638,7 @@
   });
 
   window.addEventListener('resize', function () {
-    if (currentView === 'office') fitScene();
+    if (office && currentView === 'office') office.resize();
   });
 
   // ---------------- الواجهة المشتركة مع أقسام الشركة ----------------
