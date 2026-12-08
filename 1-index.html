@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MAWA HQ — مكتب الشركة (نسخة ساكنة)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">HQ</span>
+      <span class="brand-name">MAWA</span>
+    </div>
+
+    <div class="topstats">
+      <div class="stat"><span class="stat-label">إجمالي الموظفين</span><b id="stat-agents">0</b></div>
+      <div class="stat"><span class="stat-label">مهام نشطة</span><b id="stat-active">0</b></div>
+      <div class="stat"><span class="stat-label">مهام مكتملة</span><b id="stat-done">0</b></div>
+      <div class="stat"><span class="stat-label">تقارير</span><b id="stat-reports">0</b></div>
+    </div>
+
+    <div class="topmeta">
+      <span class="clock" id="clock">—</span>
+      <span class="badge badge-demo" id="mode-badge">وضع تجريبي</span>
+      <button class="icon-btn" id="btn-activity" title="سجل النشاط" aria-label="سجل النشاط">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm7-6V11a7 7 0 1 0-14 0v5l-2 2h18Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <nav class="nav" id="nav">
+        <button class="nav-item" data-view="office"><span class="nav-ic" data-icon="building"></span><span>المقر</span></button>
+        <button class="nav-item" data-view="departments"><span class="nav-ic" data-icon="grid"></span><span>أقسام الشركة</span></button>
+        <button class="nav-item" data-view="system"><span class="nav-ic" data-icon="shield"></span><span>نظام الشركة</span></button>
+        <button class="nav-item" data-view="meetings"><span class="nav-ic" data-icon="users"></span><span>اجتماع</span></button>
+        <button class="nav-item" data-view="manager"><span class="nav-ic" data-icon="crown"></span><span>مكتب المدير</span></button>
+        <button class="nav-item" data-view="calls"><span class="nav-ic" data-icon="phone"></span><span>مكالمات</span></button>
+        <button class="nav-item" data-view="tasks"><span class="nav-ic" data-icon="check"></span><span>المهام</span></button>
+        <button class="nav-item" data-view="social"><span class="nav-ic" data-icon="megaphone"></span><span>استوديو السوشيال</span></button>
+        <button class="nav-item" data-view="hire"><span class="nav-ic" data-icon="userplus"></span><span>وظّف</span></button>
+        <button class="nav-item" data-view="mentors"><span class="nav-ic" data-icon="compass"></span><span>المرشدون</span></button>
+        <button class="nav-item" data-view="courses"><span class="nav-ic" data-icon="book"></span><span>المقررات</span></button>
+        <button class="nav-item" data-view="reports"><span class="nav-ic" data-icon="chart"></span><span>التقارير</span></button>
+        <button class="nav-item" data-view="platforms"><span class="nav-ic" data-icon="plug"></span><span>المنصات</span></button>
+        <button class="nav-item" data-view="skills"><span class="nav-ic" data-icon="spark"></span><span>المهارات</span></button>
+        <button class="nav-item" data-view="docs"><span class="nav-ic" data-icon="folder"></span><span>مكتب الوثائق</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-ic" data-icon="gear"></span><span>الإعدادات</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="foot-row"><span>اللغة</span><b>عربي</b></div>
+        <div class="foot-row"><span>الوضع</span><b id="foot-mode">تجريبي</b></div>
+        <div class="foot-row"><span>الإصدار</span><b>0.1.0</b></div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="view active" id="office-view">
+        <div class="scene-wrap" id="scene-wrap">
+          <div class="scene" id="scene"></div>
+        </div>
+
+        <div class="bottombar">
+          <div class="legend">
+            <button class="legend-item" data-filter="all"><span class="lg-dot lg-all"></span>المقر</button>
+            <button class="legend-item" data-filter="manager"><span class="lg-dot lg-manager"></span>المدير</button>
+            <button class="legend-item" data-filter="meeting"><span class="lg-dot lg-meeting"></span>الاجتماعات</button>
+            <button class="legend-item" data-filter="desks"><span class="lg-dot lg-desks"></span>المكاتب</button>
+          </div>
+
+          <div class="zoombar">
+            <button class="icon-btn" id="zoom-out" title="تصغير">−</button>
+            <button class="icon-btn" id="zoom-reset" title="إعادة ضبط">⤢</button>
+            <button class="icon-btn" id="zoom-in" title="تكبير">+</button>
+          </div>
+
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+
+      <div class="view" id="page-view"></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+  <div class="toast" id="toast"></div>
+
+  <script src="iso.js"></script>
+  <script src="sections.js"></script>
+  <script src="local.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
