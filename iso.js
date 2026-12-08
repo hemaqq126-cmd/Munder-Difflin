@@ -839,7 +839,7 @@
     }
 
     function drawLabels(w, h) {
-      var minS = w < 640 ? fitScale * 1.35 : fitScale * 0.78;
+      var minS = w < 640 ? fitScale * 1.35 : fitScale * 0.6;
       if (cam.s < minS) return;
       ctx.save();
       ctx.textAlign = 'center';
@@ -855,10 +855,10 @@
         var role = a.role || '';
         ctx.font = (isSel ? '800 ' : '700 ') + '11px "Noto Sans Arabic", Tahoma, sans-serif';
         var tw = ctx.measureText(name).width;
-        ctx.font = '600 9px "Noto Sans Arabic", Tahoma, sans-serif';
+        ctx.font = '700 10px "Noto Sans Arabic", Tahoma, sans-serif';
         var rw = role ? ctx.measureText(role).width : 0;
         var bw = Math.max(tw, rw) + 26;
-        var bh = role ? 28 : 17;
+        var bh = role ? 30 : 17;
         /* ما نرسمش اسم فوق اسم */
         var rect = { x: sx - bw / 2, y: sy - bh, w: bw, h: bh + 3 };
         var clash = boxes.some(function (r) {
@@ -876,10 +876,10 @@
         ctx.fillStyle = '#e6edff';
         if (role) {
           ctx.font = (isSel ? '800 ' : '700 ') + '11px "Noto Sans Arabic", Tahoma, sans-serif';
-          ctx.fillText(name, sx - 3, sy - bh + 12);
-          ctx.font = '600 9px "Noto Sans Arabic", Tahoma, sans-serif';
-          ctx.fillStyle = '#9fb0d4';
-          ctx.fillText(role, sx - 3, sy - 3);
+          ctx.fillText(name, sx - 3, sy - bh + 13);
+          ctx.font = '700 10px "Noto Sans Arabic", Tahoma, sans-serif';
+          ctx.fillStyle = '#c9d6ef';
+          ctx.fillText(role, sx - 3, sy - 3.5);
         } else {
           ctx.fillText(name, sx - 3, sy - 4.5);
         }

@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-08",
+  "version": 2,
+  "updatedAt": "2026-12-09",
   "company": {
     "name": "MAWA",
     "owner": "إبراهيم قطب",
@@ -9,7 +9,7 @@
   "totals": {
     "views": 1946,
     "published": 4,
-    "working": 4,
+    "working": 5,
     "awaiting": 2,
     "doneToday": 2
   },
@@ -128,11 +128,11 @@
     {
       "id": "ag_script",
       "name": "كريم مصطفى",
-      "role": "سكربت",
+      "role": "سكربت وهوكات",
       "outlet": "مكنتش تعرف",
       "slot": 1,
       "status": "busy",
-      "duty": "يكتب سكربتات مكنتش تعرف"
+      "duty": "بيكتب الهوك أول ثانيتين لكل فيديو قبل أي حاجة تانية"
     },
     {
       "id": "ag_voice",
@@ -278,6 +278,14 @@
       "owner": "ag_publish",
       "status": "todo",
       "due": "2026-12-11"
+    },
+    {
+      "id": "t11",
+      "title": "مكتبة هوكات لكل قناة",
+      "outlet": "مكنتش تعرف",
+      "owner": "ag_script",
+      "status": "doing",
+      "due": "2026-12-12"
     }
   ],
   "deliverables": [
