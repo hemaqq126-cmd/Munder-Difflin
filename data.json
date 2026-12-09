@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-09",
   "company": {
     "name": "MAWA",
@@ -337,5 +337,238 @@
       "kind": "فيديو",
       "date": "2026-12-05"
     }
-  ]
+  ],
+  "snapshot": {
+    "readAt": "2026-12-09T08:50:00+02:00",
+    "timezone": "Africa/Cairo",
+    "metrics": [
+      {
+        "platform": "YouTube",
+        "account": "مكنتش تعرف",
+        "handle": null,
+        "metric": "subscribers",
+        "value": 40,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "YouTube",
+        "account": "Sunny Sprouts",
+        "handle": null,
+        "metric": "subscribers",
+        "value": 1,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "YouTube",
+        "account": "تذكير",
+        "handle": "@tazkeer_ar_eg",
+        "metric": "subscribers",
+        "value": 19,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "TikTok",
+        "account": "Abu Oud",
+        "handle": "@abuoud",
+        "metric": "followers",
+        "value": 15,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "TikTok",
+        "account": "Abu Oud",
+        "handle": "@abuoud",
+        "metric": "likes",
+        "value": 143,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "TikTok",
+        "account": "Abu Oud",
+        "handle": "@abuoud",
+        "metric": "videos",
+        "value": 26,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "TikTok",
+        "account": "مكنتش تعرف",
+        "handle": null,
+        "metric": "followers",
+        "value": 1,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "TikTok",
+        "account": "مكنتش تعرف",
+        "handle": null,
+        "metric": "likes",
+        "value": 5,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "TikTok",
+        "account": "مكنتش تعرف",
+        "handle": null,
+        "metric": "videos",
+        "value": 10,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "platform": "Facebook",
+        "account": "Abu Oud",
+        "handle": null,
+        "metric": "followers",
+        "value": 10,
+        "readAt": "2026-12-04T21:57:00+02:00",
+        "status": "stale",
+        "note": "Not read on the Dec 9 pass; retained previous recorded value.",
+        "source": "Ebrahim reported in the Dec 4 evening channel review",
+        "previousReadAt": "2026-12-04T21:57:00+02:00",
+        "staleReason": "Not checked on the Dec 9 refresh; retain the previous reported value without treating it as current."
+      }
+    ],
+    "latestVideoReads": [
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "الصرصور بيعيش من غير راسه",
+        "views": 952,
+        "ageHoursAtRead": 22,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "الموزة مش من شجرة",
+        "views": 672,
+        "ageHoursAtRead": 13,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "أبرد مكان على الأرض",
+        "views": 555,
+        "ageHoursAtRead": 17,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "الصحرا الكبرى كانت خضرا",
+        "views": 162,
+        "ageHoursAtRead": 19,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "ليه بتنسى وأنت داخل الأوضة",
+        "views": 236,
+        "ageHoursAtRead": 37,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "أعمق حفرة حفرها الإنسان",
+        "views": 780,
+        "ageHoursAtRead": 41,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "الحوت الأزرق",
+        "views": 158,
+        "ageHoursAtRead": 43,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "title": "القرش عايش على الأرض",
+        "views": 794,
+        "ageHoursAtRead": 46,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      }
+    ],
+    "batchRead": {
+      "account": "Sunny Sprouts",
+      "platform": "YouTube",
+      "count": 6,
+      "publishedAcross": [
+        "2026-12-07",
+        "2026-12-08"
+      ],
+      "viewsEach": 0,
+      "readAt": "2026-12-09T08:50:00+02:00",
+      "note": "Six videos across Dec 7-8; each was at zero views at this read. Individual titles and ages were not supplied."
+    },
+    "scheduledToday": [
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "scheduledAt": "2026-12-09T11:00:00+02:00",
+        "status": "scheduled",
+        "confirmedInStudio": true,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "scheduledAt": "2026-12-09T15:30:00+02:00",
+        "status": "scheduled",
+        "confirmedInStudio": true,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "مكنتش تعرف",
+        "platform": "YouTube",
+        "scheduledAt": "2026-12-09T20:00:00+02:00",
+        "status": "scheduled",
+        "confirmedInStudio": true,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "Sunny Sprouts",
+        "platform": "YouTube",
+        "scheduledAt": "2026-12-09T11:00:00+02:00",
+        "status": "scheduled",
+        "confirmedInStudio": true,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "Sunny Sprouts",
+        "platform": "YouTube",
+        "scheduledAt": "2026-12-09T15:30:00+02:00",
+        "status": "scheduled",
+        "confirmedInStudio": true,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      },
+      {
+        "account": "Sunny Sprouts",
+        "platform": "YouTube",
+        "scheduledAt": "2026-12-09T20:00:00+02:00",
+        "status": "scheduled",
+        "confirmedInStudio": true,
+        "readAt": "2026-12-09T08:50:00+02:00"
+      }
+    ],
+    "pendingDecisions": [
+      {
+        "question": "Should Sunny Sprouts continue?",
+        "status": "awaiting user"
+      },
+      {
+        "question": "Does he approve the YouTube API connection?",
+        "status": "awaiting user"
+      },
+      {
+        "question": "Is @tazkeer.ar his renamed TikTok account?",
+        "status": "awaiting user"
+      }
+    ]
+  }
 }
