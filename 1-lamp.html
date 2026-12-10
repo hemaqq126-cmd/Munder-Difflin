@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080b">
+<title>Pull the cord — Ebrahim</title>
+<meta name="description" content="A desk lamp that switches on a login card. Pure HTML, CSS and JavaScript.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;overflow:hidden}
+body{
+  margin:0;
+  background:#07070a;
+  color:#e9e7ef;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+}
+:root{
+  --lr:255;--lg:178;--lb:84;--la:0;
+  --light:rgb(var(--lr) var(--lg) var(--lb));
+  --light-soft:rgb(var(--lr) var(--lg) var(--lb) / calc(.16 * var(--la)));
+  --ink:#0a0a0e;
+}
+
+/* ---------- room ---------- */
+.room{position:fixed;inset:0;overflow:hidden;background:
+  radial-gradient(120% 80% at 50% 8%, #101017 0%, #0a0a0f 45%, #050507 100%);}
+.room__glow{
+  position:absolute;left:50%;top:6%;width:150vmax;height:150vmax;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 30%, rgb(var(--lr) var(--lg) var(--lb) / calc(.13 * var(--la))) 0%, rgb(var(--lr) var(--lg) var(--lb) / calc(.05 * var(--la))) 28%, transparent 58%);
+  filter:blur(10px);pointer-events:none;
+  transition:none;
+}
+.room__grain{
+  position:absolute;inset:-20%;opacity:.055;pointer-events:none;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.room::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0,0,0,.55) 100%);}
+
+/* ---------- brand ---------- */
+.brand{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 3.2vh);text-align:center;z-index:5;pointer-events:none}
+.brand__name{
+  margin:0;font-size:clamp(13px,3.5vw,17px);font-weight:600;letter-spacing:.32em;text-transform:uppercase;
+  color:rgb(233 231 239 / .92);text-indent:.32em;
+  text-shadow:0 0 24px rgb(var(--lr) var(--lg) var(--lb) / calc(.35 * var(--la)));
+}
+.brand__role{
+  margin:.55em 0 0;font-size:clamp(8px,2.1vw,9.5px);font-weight:500;letter-spacing:.3em;text-transform:uppercase;
+  color:rgb(233 231 239 / .34);text-indent:.3em;
+}
+
+/* ---------- stage ---------- */
+.stage{position:relative;height:100dvh;width:100%;z-index:1;overflow:hidden}
+
+/* ---------- lamp ---------- */
+.lamp{position:absolute;top:5.5vh;left:0;right:0;width:40vw;max-width:196px;margin:0 auto;z-index:auto}
+.lamp__svg{position:relative;display:block;width:100%;height:auto;z-index:3;overflow:visible;
+  filter:drop-shadow(0 24px 30px rgba(0,0,0,.55))}
+.lamp__shadow{fill:rgba(0,0,0,.6);filter:blur(6px)}
+.lamp__body{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.lamp__head{transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.lamp__bulb{opacity:var(--la);transition:opacity .35s ease}
+body.is-pulling .lamp__head{transform:translate(129px,159px) rotate(-13deg) translateY(2.5px) rotate(1.2deg)}
+body.is-pulling .lamp__body{transform:translateY(1.2px)}
+
+/* ---------- beam ---------- */
+.beam{position:absolute;left:59.5%;top:52.5%;width:380%;height:215%;transform:translateX(-50%);z-index:1;pointer-events:none}
+.beam>span{position:absolute;inset:0;display:block}
+.beam__haze{
+  background:radial-gradient(52% 16% at 50% 0%, rgb(var(--lr) var(--lg) var(--lb) / calc(.55 * var(--la))) 0%, rgb(var(--lr) var(--lg) var(--lb) / calc(.14 * var(--la))) 45%, transparent 76%);
+  filter:blur(16px);mix-blend-mode:screen;
+}
+.beam__wide{
+  background:conic-gradient(at 50% 0%,
+    transparent 0deg 126deg,
+    rgb(var(--lr) var(--lg) var(--lb) / calc(.22 * var(--la))) 158deg 202deg,
+    transparent 234deg 360deg);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.1) 78%,transparent 96%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.1) 78%,transparent 96%);
+  filter:blur(40px);mix-blend-mode:screen;
+}
+.beam__cone{
+  background:conic-gradient(at 50% 0%,
+    transparent 0deg 146deg,
+    rgb(var(--lr) var(--lg) var(--lb) / calc(.78 * var(--la))) 170deg 190deg,
+    transparent 214deg 360deg);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.9) 40%,rgba(0,0,0,.45) 72%,transparent 96%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.9) 40%,rgba(0,0,0,.45) 72%,transparent 96%);
+  filter:blur(11px);mix-blend-mode:screen;
+}
+.beam__motes{overflow:hidden}
+
+/* ---------- cord ---------- */
+.cord{position:absolute;left:73.5%;top:55.1%;width:44px;height:20%;margin-left:-22px;z-index:4;
+  cursor:grab;touch-action:none;user-select:none;outline:none}
+.cord:active{cursor:grabbing}
+.cord:focus-visible .cord__ring{box-shadow:0 0 0 4px rgb(var(--lr) var(--lg) var(--lb) / .35)}
+.cord__line{position:absolute;left:50%;top:0;width:1.5px;height:100%;margin-left:-.75px;transform-origin:50% 0;
+  background:linear-gradient(to right,#8e8e9e,#3c3c48 55%,#22222a);border-radius:2px}
+.cord__bead{position:absolute;left:50%;top:100%;width:14px;height:14px;margin-left:-7px;margin-top:-3px;
+  display:grid;place-items:center}
+.cord__ring{width:12px;height:12px;border-radius:50%;border:1.7px solid #b9b9c9;
+  background:radial-gradient(circle at 35% 25%, #3a3a46, #0d0d12 72%);
+  box-shadow:0 0 0 0 rgba(0,0,0,0);transition:border-color .3s ease}
+body.is-on .cord__ring{border-color:rgb(var(--lr) var(--lg) var(--lb) / .55);box-shadow:0 0 12px rgb(var(--lr) var(--lg) var(--lb) / .25)}
+
+.hint{position:absolute;left:0;right:0;top:calc(100% + 8px);margin:0;text-align:center;
+  font-size:clamp(9px,2.4vw,10.5px);letter-spacing:.18em;text-transform:uppercase;color:rgb(233 231 239 / .3);
+  animation:hintPulse 2.8s ease-in-out infinite;pointer-events:none;text-indent:.18em}
+@keyframes hintPulse{0%,100%{opacity:.28}50%{opacity:.62}}
+body.is-on .hint{opacity:0;animation:none;transition:opacity .4s ease}
+
+/* ---------- card ---------- */
+.card{
+  position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 3.6vh);transform:translateX(-50%) translateY(calc(14px * (1 - var(--la)))) scale(calc(.972 + .028 * var(--la)));
+  width:min(88vw,382px);padding:16px 18px 14px;z-index:2;
+  border-radius:24px;
+  background:
+    radial-gradient(130% 90% at 50% -10%, rgb(var(--lr) var(--lg) var(--lb) / calc(.12 * var(--la))) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(20,20,26,.86), rgba(10,10,14,.9));
+  border:1px solid rgb(255 255 255 / .07);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / .06) inset,
+    0 -1px 0 rgb(var(--lr) var(--lg) var(--lb) / calc(.1 * var(--la))) inset,
+    0 30px 70px -20px rgb(0 0 0 / .9),
+    0 0 90px -20px rgb(var(--lr) var(--lg) var(--lb) / calc(.22 * var(--la)));
+  backdrop-filter:blur(22px) saturate(1.15);
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);
+  opacity:calc(.045 + .955 * var(--la));
+  filter:blur(calc(9px * (1 - var(--la))));
+  transition:border-color .6s ease;
+}
+.card__eyebrow{margin:0;font-size:9.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:rgb(var(--lr) var(--lg) var(--lb) / .8)}
+.card__title{margin:5px 0 0;font-size:24px;line-height:1.1;font-weight:600;letter-spacing:-.02em;color:#f4f2f8}
+.card__sub{margin:4px 0 0;font-size:11.5px;color:rgb(233 231 239 / .45);letter-spacing:-.005em}
+
+.tabs{position:relative;display:flex;gap:18px;margin:12px 0 0;border-bottom:1px solid rgb(255 255 255 / .07)}
+.tab{appearance:none;border:0;background:none;padding:0 0 8px;font:inherit;font-size:12.5px;font-weight:500;
+  color:rgb(233 231 239 / .42);cursor:pointer;transition:color .25s ease;letter-spacing:-.005em}
+.tab.is-active{color:rgb(var(--lr) var(--lg) var(--lb))}
+.tabs__ink{position:absolute;bottom:-1px;left:0;height:1.5px;width:34px;border-radius:2px;background:var(--light);
+  box-shadow:0 0 10px rgb(var(--lr) var(--lg) var(--lb) / .55);transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
+
+.form{margin:12px 0 0}
+.field{display:block;margin:0 0 8px}
+.field__label{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgb(233 231 239 / .38);margin-bottom:4px}
+.field__box{position:relative;display:flex;align-items:center}
+.field__input{
+  width:100%;height:38px;padding:0 12px;border-radius:11px;font:inherit;font-size:13px;color:#efeef5;
+  background:rgb(255 255 255 / .035);border:1px solid rgb(255 255 255 / .08);
+  outline:none;transition:border-color .25s ease,box-shadow .25s ease,background .25s ease;
+}
+.field__input::placeholder{color:rgb(233 231 239 / .26)}
+.field__input:focus{border-color:rgb(var(--lr) var(--lg) var(--lb) / .55);background:rgb(255 255 255 / .05);
+  box-shadow:0 0 0 3px rgb(var(--lr) var(--lg) var(--lb) / .13)}
+.field__forgot{position:absolute;right:10px;border:0;background:none;padding:2px 0;font:inherit;font-size:10.5px;
+  color:rgb(var(--lr) var(--lg) var(--lb) / .85);cursor:pointer;letter-spacing:-.005em}
+.field__forgot:hover{text-decoration:underline}
+
+.field--name{display:none;overflow:hidden}
+body.is-signup .field--name{display:block;animation:fieldIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes fieldIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.row{display:flex;align-items:center;justify-content:space-between;margin:1px 0 11px}
+.check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:11.5px;color:rgb(233 231 239 / .5)}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.check__box{width:14px;height:14px;border-radius:4px;border:1px solid rgb(255 255 255 / .16);
+  background:rgb(255 255 255 / .04);position:relative;transition:all .2s ease;flex:none}
+.check input:checked+.check__box{background:rgb(var(--lr) var(--lg) var(--lb) / .9);border-color:transparent;
+  box-shadow:0 0 12px rgb(var(--lr) var(--lg) var(--lb) / .4)}
+.check input:checked+.check__box::after{content:"";position:absolute;left:4px;top:1.5px;width:4px;height:7px;
+  border:1.6px solid #0a0a0e;border-top:0;border-left:0;transform:rotate(42deg)}
+
+.submit{
+  width:100%;height:40px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;
+  color:#0b0b0f;letter-spacing:-.005em;
+  background:linear-gradient(180deg, rgb(var(--lr) var(--lg) var(--lb) / 1), rgb(var(--lr) var(--lg) var(--lb) / .84));
+  box-shadow:0 10px 30px -10px rgb(var(--lr) var(--lg) var(--lb) / calc(.7 * var(--la))),
+             0 1px 0 rgb(255 255 255 / .35) inset;
+  transition:transform .18s ease,box-shadow .3s ease,filter .2s ease;
+}
+.submit:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.submit:active{transform:translateY(0) scale(.99)}
+.note{margin:6px 0 0;text-align:center;font-size:9.5px;color:rgb(233 231 239 / .26);letter-spacing:.02em;
+  opacity:0;transition:opacity .3s ease}
+body.did-submit .note{opacity:1}
+
+.or{display:flex;align-items:center;gap:10px;margin:12px 0 10px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:rgb(255 255 255 / .07)}
+.or span{font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:rgb(233 231 239 / .28)}
+
+.socials{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.social{height:36px;border-radius:11px;border:1px solid rgb(255 255 255 / .08);background:rgb(255 255 255 / .035);
+  color:rgb(233 231 239 / .78);display:grid;place-items:center;cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,transform .18s ease,color .2s ease}
+.social:hover{background:rgb(255 255 255 / .07);border-color:rgb(var(--lr) var(--lg) var(--lb) / .4);color:#fff;transform:translateY(-1px)}
+
+/* ---------- code ---------- */
+.codebtn{
+  position:fixed;right:14px;top:calc(env(safe-area-inset-top, 0px) + 14px);z-index:7;
+  display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;cursor:pointer;
+  font:inherit;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;
+  color:rgb(233 231 239 / .42);background:rgb(255 255 255 / .04);border:1px solid rgb(255 255 255 / .08);
+  transition:color .2s ease,border-color .2s ease,background .2s ease}
+.codebtn:hover{color:rgb(233 231 239 / .8);background:rgb(255 255 255 / .07)}
+.codebtn__dot{width:5px;height:5px;border-radius:50%;background:rgb(var(--lr) var(--lg) var(--lb) / .8)}
+.codebtn[aria-expanded="true"]{color:rgb(var(--lr) var(--lg) var(--lb));border-color:rgb(var(--lr) var(--lg) var(--lb) / .4)}
+
+.code{
+  position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top, 0px) + 56px);z-index:6;
+  max-width:430px;border-radius:14px;overflow:hidden;
+  background:rgb(10 10 14 / .9);border:1px solid rgb(255 255 255 / .09);
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.9),0 0 40px -10px rgb(var(--lr) var(--lg) var(--lb) / calc(.14 * var(--la)));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  transform:translateY(-10px) scale(.985);opacity:0;pointer-events:none;
+  transition:opacity .3s ease,transform .34s cubic-bezier(.22,1,.36,1)}
+.code.is-open{opacity:1;transform:none;pointer-events:auto}
+.code__bar{display:flex;align-items:center;gap:5px;padding:9px 11px;border-bottom:1px solid rgb(255 255 255 / .06)}
+.code__bar span{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255 / .13)}
+.code__bar span:nth-child(1){background:#ff5f57}
+.code__bar span:nth-child(2){background:#febc2e}
+.code__bar span:nth-child(3){background:#28c840}
+.code__bar em{margin-left:6px;font-style:normal;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:9.5px;color:rgb(233 231 239 / .3)}
+.code__body{margin:0;padding:11px 12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:9.5px;line-height:1.62;
+  color:rgb(233 231 239 / .72);white-space:pre;overflow:auto;max-height:34vh}
+.code__body .k{color:#c792ea}
+.code__body .s{color:rgb(var(--lr) var(--lg) var(--lb))}
+.code__body .n{color:#f78c6c}
+.code__body .c{color:rgb(233 231 239 / .28)}
+.code__body .f{color:#82aaff}
+
+/* ---------- wide layout ---------- */
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+  .lamp{left:6%;right:auto;margin:0;top:12vh;width:26vw;max-width:290px}
+  .beam{width:300%;height:210%}
+  .card{left:auto;right:7%;bottom:auto;top:50%;transform:translateY(-50%) translateX(calc(18px * (1 - var(--la)))) scale(calc(.975 + .025 * var(--la)));
+    width:min(34vw,392px)}
+  .brand{text-align:left;padding-left:6%;top:6vh}
+  .code{left:auto;right:6%;width:380px;top:64px}
+  .codebtn{right:6%}
+  .hint{left:0;right:0;top:70%}
+}
+@media (min-height:860px){
+  .card{padding:24px 22px 20px}
+  .card__title{font-size:28px}
+  .field__input{height:44px}
+  .submit{height:46px}
+}
+@media (max-height:660px){
+  .card{padding:16px 16px 14px}
+  .card__title{font-size:22px;margin-top:5px}
+  .tabs{margin-top:12px}
+  .form{margin-top:11px}
+  .field{margin-bottom:8px}
+  .field__input{height:36px}
+  .submit{height:38px}
+  .social{height:34px}
+  .or{margin:11px 0 10px}
+  .lamp{top:6.5vh;width:38vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .hint{animation:none}
+  .mote{animation:none;opacity:calc(.4 * var(--la))}
+}
+
+/* ---------- recorder cursor ---------- */
+.cursor{position:fixed;left:0;top:0;z-index:99;width:20px;height:20px;pointer-events:none;opacity:0;
+  transition:opacity .25s ease;transform:translate(-3px,-2px);filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))}
+.cursor.is-live{opacity:1}
+.cursor svg{display:block;overflow:visible}
+.cursor.is-down{transform:translate(-3px,-2px) scale(.86)}
+
+/* ---------- deterministic seek (recording) ---------- */
+body.is-seek *,body.is-seek *::before,body.is-seek *::after{transition:none!important;animation:none!important}
+body.is-seek .room__grain{display:none}
+body.is-seek .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+</style>
+</head>
+<body data-step="0" class="is-off">
+
+<div class="room" aria-hidden="true">
+  <div class="room__glow"></div>
+  <div class="room__grain"></div>
+</div>
+
+<header class="brand">
+  <h1 class="brand__name">Ebrahim</h1>
+  <p class="brand__role">Interface experiments</p>
+</header>
+
+<main class="stage" id="stage">
+
+  <div class="lamp">
+    <svg class="lamp__svg" viewBox="0 0 300 460" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#565663"/>
+          <stop offset="0.45" stop-color="#26262f"/>
+          <stop offset="1" stop-color="#101016"/>
+        </linearGradient>
+        <linearGradient id="metal2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#43434f"/>
+          <stop offset="1" stop-color="#121218"/>
+        </linearGradient>
+        <linearGradient id="shadeGrad" x1="0.05" y1="0" x2="0.95" y2="1">
+          <stop offset="0" stop-color="#4c4c5a"/>
+          <stop offset="0.42" stop-color="#24242d"/>
+          <stop offset="1" stop-color="#0c0c11"/>
+        </linearGradient>
+        <radialGradient id="baseGrad" cx="0.38" cy="0.15" r="0.95">
+          <stop offset="0" stop-color="#474754"/>
+          <stop offset="0.55" stop-color="#1e1e26"/>
+          <stop offset="1" stop-color="#0b0b10"/>
+        </radialGradient>
+        <radialGradient id="bulbGrad" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+          <stop offset="0.4" stop-color="var(--light)" stop-opacity="0.9"/>
+          <stop offset="1" stop-color="var(--light)" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="soft" x="-70%" y="-70%" width="240%" height="240%">
+          <feGaussianBlur stdDeviation="6"/>
+        </filter>
+        <filter id="blurBig" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+      </defs>
+
+      <ellipse class="lamp__shadow" cx="150" cy="446" rx="78" ry="10"/>
+
+      <g class="lamp__body">
+        <ellipse cx="150" cy="436" rx="58" ry="12" fill="url(#baseGrad)"/>
+        <path d="M92 436c0 7 26 12 58 12s58-5 58-12v7c0 7-26 12-58 12s-58-5-58-12z" fill="#0a0a0f"/>
+        <ellipse cx="150" cy="435" rx="58" ry="12" fill="none" stroke="#6b6b7c" stroke-opacity=".3"/>
+        <path d="M144 400h12l2 34h-16z" fill="url(#metal2)"/>
+
+        <line x1="150" y1="404" x2="110" y2="322" stroke="url(#metal)" stroke-width="9.5" stroke-linecap="round"/>
+        <circle cx="110" cy="322" r="9" fill="#1d1d25" stroke="#6b6b7c" stroke-opacity=".35"/>
+        <line x1="110" y1="322" x2="196" y2="182" stroke="url(#metal)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="196" cy="182" r="7.5" fill="#1d1d25" stroke="#6b6b7c" stroke-opacity=".35"/>
+
+        <g class="lamp__head" transform="translate(196,182) rotate(16) scale(1.14)">
+          <path d="M-14-2C-14-11 14-11 14-2L34 44c2 10 14 12 14 20h-96c0-8 12-10 14-20z" fill="url(#shadeGrad)"/>
+          <path d="M-14-2C-14-11 14-11 14-2" stroke="#7a7a8c" stroke-opacity=".4" fill="none"/>
+          <ellipse cx="0" cy="64" rx="48" ry="10.5" fill="#09090d"/>
+          <ellipse class="lamp__bulb" cx="0" cy="63" rx="44" ry="9" fill="url(#bulbGrad)" filter="url(#soft)"/>
+          <ellipse cx="0" cy="64" rx="48" ry="10.5" fill="none" stroke="#7a7a8c" stroke-opacity=".3"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="beam" aria-hidden="true">
+      <span class="beam__haze"></span>
+      <span class="beam__wide"></span>
+      <span class="beam__cone"></span>
+      <span class="beam__pool"></span>
+      <span class="beam__motes"></span>
+    </div>
+
+    <div class="cord" id="cord" role="button" tabindex="0" aria-pressed="false" aria-label="Pull the cord to switch the lamp">
+      <span class="cord__line" id="cordLine"></span>
+      <span class="cord__bead" id="cordBead"><span class="cord__ring"></span></span>
+    </div>
+
+    <p class="hint" id="hint">Pull the cord</p>
+  </div>
+
+  <section class="card" id="card" aria-live="polite">
+    <p class="card__eyebrow">Your space</p>
+    <h2 class="card__title">Welcome</h2>
+    <p class="card__sub" id="cardSub">Log in to continue to your account</p>
+
+    <div class="tabs" role="tablist" aria-label="Account access">
+      <button class="tab is-active" id="tabLogin" role="tab" aria-selected="true" type="button">Log in</button>
+      <button class="tab" id="tabSignup" role="tab" aria-selected="false" type="button">Sign up</button>
+      <span class="tabs__ink" id="tabsInk"></span>
+    </div>
+
+    <form class="form" id="form" autocomplete="off" novalidate>
+      <label class="field field--name" id="nameField">
+        <span class="field__label">Name</span>
+        <span class="field__box">
+          <input class="field__input" id="name" type="text" placeholder="Your name" tabindex="-1">
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Email</span>
+        <span class="field__box">
+          <input class="field__input" id="email" type="email" placeholder="Enter your email" autocomplete="off" spellcheck="false">
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Password</span>
+        <span class="field__box">
+          <input class="field__input" id="password" type="password" placeholder="Enter your password" autocomplete="off">
+          <button class="field__forgot" type="button" tabindex="-1">Forgot?</button>
+        </span>
+      </label>
+
+      <div class="row">
+        <label class="check">
+          <input type="checkbox" id="remember" checked>
+          <span class="check__box" aria-hidden="true"></span>
+          <span class="check__text">Remember me</span>
+        </label>
+      </div>
+
+      <button class="submit" id="submit" type="submit"><span id="submitLabel">Log in</span></button>
+      <p class="note" id="note">Demo only. Nothing is sent anywhere.</p>
+    </form>
+
+    <div class="or"><span>or continue with</span></div>
+
+    <div class="socials">
+      <button class="social" type="button" aria-label="Continue with Google">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M21.6 12.2c0-.7-.06-1.4-.18-2.05H12v3.88h5.4a4.6 4.6 0 0 1-2 3.02v2.5h3.23c1.9-1.74 2.97-4.3 2.97-7.35Z"/><path fill="currentColor" opacity=".75" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.23-2.5c-.9.6-2.05.95-3.39.95-2.6 0-4.8-1.75-5.6-4.1H3.06v2.58A10 10 0 0 0 12 22Z"/><path fill="currentColor" opacity=".5" d="M6.4 13.9a6 6 0 0 1 0-3.82V7.5H3.06a10 10 0 0 0 0 9l3.34-2.6Z"/><path fill="currentColor" opacity=".9" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.86-2.86A9.6 9.6 0 0 0 12 2 10 10 0 0 0 3.06 7.5l3.34 2.58c.8-2.35 3-4.1 5.6-4.1Z"/></svg>
+      </button>
+      <button class="social" type="button" aria-label="Continue with GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+      </button>
+      <button class="social" type="button" aria-label="Continue with Apple">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.36 12.68c.02 2.6 2.28 3.46 2.31 3.47-.02.06-.36 1.24-1.2 2.45-.72 1.05-1.47 2.1-2.65 2.12-1.16.02-1.54-.69-2.87-.69-1.33 0-1.75.67-2.85.71-1.14.04-2.01-1.13-2.74-2.18-1.5-2.16-2.64-6.1-1.1-8.77.76-1.32 2.12-2.16 3.6-2.18 1.12-.02 2.17.75 2.86.75.68 0 1.97-.93 3.32-.79.57.02 2.16.23 3.18 1.73-.08.05-1.9 1.11-1.86 3.36M14.2 4.9c.6-.73 1-1.75.9-2.76-.87.04-1.93.58-2.56 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.97-.49 2.58-1.23"/></svg>
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<button class="codebtn" id="codeBtn" type="button" aria-expanded="false" aria-controls="code">
+  <span class="codebtn__dot"></span> code
+</button>
+
+<aside class="code" id="code" aria-hidden="true">
+  <div class="code__bar"><span></span><span></span><span></span><em>lamp.js</em></div>
+  <pre class="code__body" id="codeBody"></pre>
+</aside>
+
+<div class="cursor" id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 2.5 19.5 12 12.6 13.2 9.2 19.6z" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="1.1" stroke-linejoin="round"/></svg>
+</div>
+
+<script>(() => {
+  'use strict';
+  const root = document.documentElement;
+  const body = document.body;
+
+  /* ---------------- light ---------------- */
+  const HUES = [
+    [255, 178, 84],   // warm
+    [255, 58, 138],   // magenta
+    [46, 226, 150]    // green
+  ];
+
+  let step = 0;                       // 0 = dark
+  const cur = [255, 178, 84, 0];      // r, g, b, alpha
+  const tgt = [255, 178, 84, 0];
+  let raf = 0, last = 0;
+
+  function paint() {
+    root.style.setProperty('--lr', cur[0].toFixed(1));
+    root.style.setProperty('--lg', cur[1].toFixed(1));
+    root.style.setProperty('--lb', cur[2].toFixed(1));
+    root.style.setProperty('--la', cur[3].toFixed(4));
+  }
+
+  function loop(t) {
+    const dt = Math.min(64, t - last || 16); last = t;
+    const f = 1 - Math.exp(-dt / 95);          // frame-rate independent ease
+    let moving = false;
+    for (let i = 0; i < 4; i++) {
+      const d = tgt[i] - cur[i];
+      if (Math.abs(d) > 0.4) { cur[i] += d * f; moving = true; }
+      else cur[i] = tgt[i];
+    }
+    paint();
+    raf = moving ? requestAnimationFrame(loop) : 0;
+  }
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+
+  function setStep(n) {
+    step = ((n % (HUES.length + 1)) + HUES.length + 1) % (HUES.length + 1);
+    const on = step > 0;
+    if (on) { const c = HUES[step - 1]; tgt[0] = c[0]; tgt[1] = c[1]; tgt[2] = c[2]; }
+    tgt[3] = on ? 1 : 0;
+    body.classList.toggle('is-on', on);
+    body.classList.toggle('is-off', !on);
+    body.dataset.step = String(step);
+    cord.setAttribute('aria-pressed', on ? 'true' : 'false');
+    kick();
+  }
+
+  /* ---------------- cord ---------------- */
+  const cord = document.getElementById('cord');
+  const line = document.getElementById('cordLine');
+  const bead = document.getElementById('cordBead');
+  const MAX = 96;
+  let pull = 0, vel = 0, dragging = false, startY = 0, startPull = 0, t0 = 0, sprung = 0, springRaf = 0;
+
+  const lineH = () => line.getBoundingClientRect().height || 40;
+
+  function apply() {
+    const h = lineH();
+    line.style.transform = 'scaleY(' + (1 + pull / h) + ')';
+    bead.style.transform = 'translateY(' + pull + 'px)';
+    body.classList.toggle('is-pulling', pull > 5);
+  }
+
+  function spring(t) {
+    const now = t || performance.now();
+    const dt = Math.min(32, now - sprung || 16) / 1000; sprung = now;
+    const k = 210, c = 15;
+    vel += (-k * pull - c * vel) * dt;
+    pull += vel * dt;
+    if (Math.abs(pull) < 0.25 && Math.abs(vel) < 4) { pull = 0; vel = 0; apply(); springRaf = 0; return; }
+    apply();
+    springRaf = requestAnimationFrame(spring);
+  }
+  function startSpring() { if (!springRaf) { sprung = performance.now(); springRaf = requestAnimationFrame(spring); } }
+
+  function toggle() { setStep(step + 1); }
+
+  cord.addEventListener('pointerdown', (e) => {
+    if (springRaf) { cancelAnimationFrame(springRaf); springRaf = 0; }
+    dragging = true; t0 = performance.now();
+    startY = e.clientY; startPull = pull;
+    cord.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  cord.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    const eased = dy > 0 ? dy * (1 - Math.min(dy, 400) / 1400) : dy * 0.4;
+    pull = Math.max(-4, Math.min(MAX, startPull + eased));
+    apply();
+  });
+
+  function release(e) {
+    if (!dragging) return;
+    dragging = false;
+    const held = performance.now() - t0;
+    const tapped = Math.abs(e.clientY - startY) < 6 && held < 420;
+    if (pull > 26 || tapped) { toggle(); vel = tapped ? 26 : 18; }
+    else vel = 4;
+    if (tapped) pull = Math.max(pull, 30);
+    startSpring();
+  }
+  cord.addEventListener('pointerup', release);
+  cord.addEventListener('pointercancel', release);
+
+  cord.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pull = 34; apply(); vel = 20; toggle(); startSpring(); }
+  });
+
+  /* ---------------- motes ---------------- */
+  const motes = document.querySelector('.beam__motes');
+  for (let i = 0; i < 26; i++) {
+    const m = document.createElement('span');
+    m.className = 'mote';
+    const s = 1 + Math.random() * 1.8;
+    m.style.cssText =
+      'left:' + (14 + Math.random() * 72).toFixed(1) + '%;' +
+      'top:' + (8 + Math.random() * 84).toFixed(1) + '%;' +
+      'width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;' +
+      'animation-duration:' + (7 + Math.random() * 9).toFixed(1) + 's;' +
+      'animation-delay:' + (-Math.random() * 16).toFixed(1) + 's;';
+    motes.appendChild(m);
+  }
+
+  /* ---------------- tabs ---------------- */
+  const tabLogin = document.getElementById('tabLogin');
+  const tabSignup = document.getElementById('tabSignup');
+  const ink = document.getElementById('tabsInk');
+  const submitLabel = document.getElementById('submitLabel');
+  const cardSub = document.getElementById('cardSub');
+
+  function moveInk(el) {
+    ink.style.width = el.offsetWidth + 'px';
+    ink.style.transform = 'translateX(' + el.offsetLeft + 'px)';
+  }
+  function setTab(signup) {
+    body.classList.toggle('is-signup', signup);
+    tabLogin.classList.toggle('is-active', !signup);
+    tabSignup.classList.toggle('is-active', signup);
+    tabLogin.setAttribute('aria-selected', String(!signup));
+    tabSignup.setAttribute('aria-selected', String(signup));
+    submitLabel.textContent = signup ? 'Create account' : 'Log in';
+    cardSub.textContent = signup ? 'Create an account to get started' : 'Log in to continue to your account';
+    moveInk(signup ? tabSignup : tabLogin);
+  }
+  tabLogin.addEventListener('click', () => setTab(false));
+  tabSignup.addEventListener('click', () => setTab(true));
+  requestAnimationFrame(() => moveInk(tabLogin));
+
+  /* ---------------- form ---------------- */
+  const form = document.getElementById('form');
+  const submit = document.getElementById('submit');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    body.classList.add('did-submit');
+    const old = submitLabel.textContent;
+    submitLabel.textContent = 'Welcome in';
+    submit.disabled = true;
+    setTimeout(() => { submitLabel.textContent = old; submit.disabled = false; }, 1600);
+  });
+
+  /* ---------------- code panel ---------------- */
+  const SNIPPET =
+'<span class="c">// one cord, three lights</span>\n' +
+'<span class="k">const</span> hues = [[<span class="n">255</span>,<span class="n">178</span>,<span class="n">84</span>], [<span class="n">255</span>,<span class="n">58</span>,<span class="n">138</span>], [<span class="n">46</span>,<span class="n">226</span>,<span class="n">150</span>]];\n' +
+'<span class="k">let</span> step = <span class="n">0</span>;  <span class="c">// 0 = dark room</span>\n\n' +
+'cord.<span class="f">addEventListener</span>(<span class="s">\'pointerup\'</span>, () =&gt; {\n' +
+'  step = (step + <span class="n">1</span>) % (hues.length + <span class="n">1</span>);\n' +
+'  <span class="k">const</span> on = step &gt; <span class="n">0</span>;\n' +
+'  body.classList.<span class="f">toggle</span>(<span class="s">\'is-on\'</span>, on);\n' +
+'  <span class="k">if</span> (on) <span class="f">glow</span>(hues[step - <span class="n">1</span>]);\n' +
+'});\n\n' +
+'<span class="k">function</span> <span class="f">glow</span>([r, g, b]) {\n' +
+'  <span class="c">// every surface reads one triple</span>\n' +
+'  <span class="f">lerp</span>(root, <span class="s">\'--lr\'</span>, r); <span class="f">lerp</span>(root, <span class="s">\'--lg\'</span>, g);\n' +
+'  <span class="f">lerp</span>(root, <span class="s">\'--lb\'</span>, b); <span class="f">lerp</span>(root, <span class="s">\'--la\'</span>, <span class="n">1</span>);\n' +
+'}';
+
+  const code = document.getElementById('code');
+  const codeBtn = document.getElementById('codeBtn');
+  document.getElementById('codeBody').innerHTML = SNIPPET;
+  codeBtn.addEventListener('click', () => {
+    const open = code.classList.toggle('is-open');
+    code.setAttribute('aria-hidden', String(!open));
+    codeBtn.setAttribute('aria-expanded', String(open));
+  });
+
+
+  /* ---------------- deterministic seek (?seek=1) ---------------- */
+  if (/[?&]seek=1/.test(location.search)) {
+    body.classList.add('is-seek');
+    const R = (s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+    const P = {
+      bead: (() => { const r = document.getElementById('cordBead').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })(),
+      email: R('#email'), pass: R('#password'), signup: R('#tabSignup'), login: R('#tabLogin'),
+      submit: R('#submit'), code: R('#codeBtn'), hint: R('.hint'), rest: { x: 300, y: 640 }
+    };
+    const EMAIL = 'hello@space.dev', PASS = 'lampdemo24';
+    const SWITCH = [[1.4, 1], [6.0, 2], [8.8, 3], [12.2, 0], [13.3, 1], [17.0, 2]];
+    const PULLS = [1.4, 6.0, 8.8, 12.2, 13.3, 17.0];
+    const CURSOR = [
+      [0.0, P.hint], [1.0, P.bead], [2.4, P.email], [4.2, P.pass], [5.4, P.pass],
+      [6.2, P.bead], [7.3, P.signup], [8.2, P.bead], [9.9, P.login], [10.6, P.submit],
+      [12.0, P.bead], [13.2, P.bead], [14.0, P.code], [15.6, P.code], [16.3, P.code],
+      [17.0, P.bead], [18.2, P.rest]
+    ];
+    const ease = (p) => 1 - Math.pow(1 - p, 3);
+    const clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+    const lerp = (a, b, p) => a + (b - a) * p;
+    const HUES = [[255, 178, 84], [255, 58, 138], [46, 226, 150]];
+    const cursorEl = document.getElementById('cursor');
+    const ink = document.getElementById('tabsInk');
+
+    const seek = (t) => {
+      // ---- light ----
+      let idx = 0, prev = 0, prog = 1;
+      for (let i = 0; i < SWITCH.length; i++) {
+        if (t >= SWITCH[i][0]) { idx = i; }
+      }
+      const cur = SWITCH[idx], before = idx > 0 ? SWITCH[idx - 1] : [0, 0];
+      prog = clamp01((t - cur[0]) / 0.8);
+      const from = before[1], to = cur[1];
+      const a = from === 0 ? [255, 178, 84] : HUES[from - 1];
+      const b = to === 0 ? [255, 178, 84] : HUES[to - 1];
+      const p = ease(prog);
+      const alpha = to === 0 ? 1 - p : (from === 0 ? p : 1);
+      for (let i = 0; i < 3; i++) root.style.setProperty(['--lr', '--lg', '--lb'][i], lerp(a[i], b[i], p).toFixed(1));
+      root.style.setProperty('--la', alpha.toFixed(4));
+      body.classList.toggle('is-on', alpha > 0.5);
+
+      // ---- cord ----
+      let pull = 0;
+      for (const at of PULLS) {
+        const d = t - at;
+        if (d < -0.25 || d > 0.95) continue;
+        if (d < 0) pull = Math.max(pull, lerp(0, -4, clamp01((d + 0.25) / 0.25)));
+        else if (d < 0.3) pull = Math.max(pull, lerp(0, 42, ease(d / 0.3)));
+        else {
+          const q = (d - 0.3) / 0.65;
+          pull = Math.max(pull, 42 * (1 - ease(q)) * Math.cos(q * 7) * Math.exp(-q * 3));
+        }
+      }
+      const h = line.getBoundingClientRect().height || 40;
+      line.style.transform = 'scaleY(' + (1 + pull / h) + ')';
+      bead.style.transform = 'translateY(' + pull.toFixed(2) + 'px)';
+      body.classList.toggle('is-pulling', pull > 5);
+
+      // ---- typing ----
+      const n1 = Math.round(clamp01((t - 2.6) / 1.5) * EMAIL.length);
+      const n2 = Math.round(clamp01((t - 4.4) / 1.2) * PASS.length);
+      document.getElementById('email').value = EMAIL.slice(0, n1);
+      document.getElementById('password').value = PASS.slice(0, n2);
+      if (t > 2.5 && t < 4.4) document.getElementById('email').focus(); else if (t > 4.4 && t < 5.9) document.getElementById('password').focus(); else document.activeElement && document.activeElement.blur();
+
+      // ---- tabs ----
+      const signup = t >= 7.5 && t < 10.2;
+      body.classList.toggle('is-signup', signup);
+      tabLogin.classList.toggle('is-active', !signup);
+      tabSignup.classList.toggle('is-active', signup);
+      submitLabel.textContent = signup ? 'Create account' : (t > 10.9 && t < 12.6 ? 'Welcome in' : 'Log in');
+      cardSub.textContent = signup ? 'Create an account to get started' : 'Log in to continue to your account';
+      const act = signup ? tabSignup : tabLogin;
+      ink.style.width = act.offsetWidth + 'px';
+      ink.style.transform = 'translateX(' + act.offsetLeft + 'px)';
+
+      // ---- submit ----
+      body.classList.toggle('did-submit', t > 10.9 && t < 13.6);
+
+      // ---- code panel ----
+      const openP = clamp01((t - 14.0) / 0.35) * (1 - clamp01((t - 16.4) / 0.3));
+      const cp = ease(openP);
+      code.style.opacity = cp.toFixed(3);
+      code.style.transform = 'translateY(' + (-10 * (1 - cp)).toFixed(1) + 'px) scale(' + (0.985 + 0.015 * cp).toFixed(4) + ')';
+      code.style.pointerEvents = cp > 0.5 ? 'auto' : 'none';
+      codeBtn.setAttribute('aria-expanded', cp > 0.5 ? 'true' : 'false');
+
+      // ---- cursor ----
+      let k = 0;
+      for (let i = 0; i < CURSOR.length; i++) if (t >= CURSOR[i][0]) k = i;
+      const nowP = CURSOR[k][1], prevP = k > 0 ? CURSOR[k - 1][1] : CURSOR[0][1];
+      const mp = ease(clamp01((t - CURSOR[k][0]) / 0.45));
+      const cx = lerp(prevP.x, nowP.x, mp), cy = lerp(prevP.y, nowP.y, mp);
+      cursorEl.style.left = cx + 'px';
+      cursorEl.style.top = cy + 'px';
+      cursorEl.classList.add('is-live');
+      const down = PULLS.some((at) => t > at - 0.02 && t < at + 0.22);
+      cursorEl.classList.toggle('is-down', down);
+    };
+    window.__seek = seek;
+  }
+
+  /* ---------------- recorder cursor (?cursor=1) ---------------- */
+  if (/[?&]cursor=1/.test(location.search)) {
+    const el = document.getElementById('cursor');
+    let shown = false;
+    addEventListener('mousemove', (e) => {
+      el.style.left = e.clientX + 'px';
+      el.style.top = e.clientY + 'px';
+      if (!shown) { shown = true; el.classList.add('is-live'); }
+    }, { passive: true });
+    addEventListener('mousedown', () => el.classList.add('is-down'));
+    addEventListener('mouseup', () => el.classList.remove('is-down'));
+  }
+
+  /* ---------------- boot ---------------- */
+  paint();
+  apply();
+  const forced = /(?:^|[#&?])s=(\d)/.exec(location.hash + location.search);
+  setStep(forced ? Number(forced[1]) : 0);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { paint(); } });
+
+  window.__lamp = { setStep, toggle, state: () => step };
+})();
+</script>
+</body>
+</html>
