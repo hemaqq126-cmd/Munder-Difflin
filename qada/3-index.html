@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قعدة — لعبة القعدة المصرية</title>
+<meta name="description" content="قعدة: موبايل واحد، فريقين، ودقيقة لكل دور. لعبة أسئلة وتحديات بالمصري، وكارت نتيجة في الآخر تنزله ستوري.">
+<style>
+  :root { --ink:#17110D; --paper:#FDF1DC; --red:#F03B2D; --amber:#FFB020; --teal:#12A085; --dim:#A38D77; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; background:var(--ink); color:var(--paper);
+    font-family: "Tajawal","Cairo","Segoe UI",Tahoma,sans-serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px 18px;
+    background-image: repeating-linear-gradient(-18deg, rgba(253,241,220,.045) 0 2px, transparent 2px 26px);
+  }
+  .wrap { width:100%; max-width:430px; text-align:center; }
+  .logo { display:inline-block; background:var(--red); color:var(--paper); font-weight:900;
+          font-size:64px; line-height:1; padding:14px 34px 20px; border-radius:18px; transform:rotate(-3deg);
+          letter-spacing:0; }
+  h1 { font-size:20px; font-weight:700; margin:26px 0 10px; color:var(--paper); }
+  p.lead { font-size:15px; line-height:1.75; color:#D9C9B4; margin:0 0 26px; }
+  a.dl { display:block; background:var(--amber); color:var(--ink); text-decoration:none;
+         font-weight:900; font-size:22px; padding:20px; border-radius:16px;
+         box-shadow:0 6px 0 rgba(0,0,0,.35); }
+  a.dl:active { transform:translateY(2px); box-shadow:0 4px 0 rgba(0,0,0,.35); }
+  .meta { font-size:12px; color:var(--dim); margin-top:12px; }
+  .note { text-align:right; background:rgba(253,241,220,.06); border:1px solid rgba(253,241,220,.14);
+          border-radius:14px; padding:16px 18px; margin-top:26px; font-size:13.5px; line-height:1.8; color:#D9C9B4; }
+  .note b { color:var(--paper); }
+  .steps { margin:10px 0 0; padding:0 18px 0 0; }
+  .steps li { margin-bottom:6px; }
+  img.shot { width:100%; border-radius:16px; margin-top:26px; border:1px solid rgba(253,241,220,.15); }
+  .foot { margin-top:26px; font-size:12px; color:var(--dim); }
+  .foot span { color:var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">قعدة</div>
+
+  <h1>لعبة القعدة المصرية على موبايل واحد</h1>
+  <p class="lead">فريقين، ودقيقة لكل دور، وأسئلة وتحديات بالمصري تخلّي القعدة تولّع.<br>وفي الآخر كارت نتيجة للفريق الفايز تنزله ستوري.</p>
+
+  <a class="dl" href="../1-qada-1.1.apk" download>نزّل التطبيق</a>
+  <div class="meta">أندرويد 5 وأحدث · ٢١٤ كيلو · من غير نت ومن غير حساب</div>
+
+  <div class="note">
+    <b>أول ما تنزّل الملف:</b> أندرويد هيسألك إن التطبيق مش من المتجر. ده طبيعي.
+    <ul class="steps">
+      <li>دوس <b>«تنزيل»</b> على الملف.</li>
+      <li>لو ظهر تحذير، اختار <b>«الإعدادات»</b> وفعّل <b>«السماح من المصدر ده»</b>.</li>
+      <li>ارجع ودوس <b>«تثبيت»</b>.</li>
+    </ul>
+  </div>
+
+  <img class="shot" src="../qada-card.png" alt="كارت نتيجة قعدة">
+
+  <div class="foot">قعدة <span>·</span> موبايل واحد وفريقين</div>
+</div>
+</body>
+</html>
