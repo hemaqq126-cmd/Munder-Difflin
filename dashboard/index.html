@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1116">
+<title>لوحة الشغل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1116;
+    --bg-soft:#141821;
+    --card:#181d27;
+    --card-hi:#1d2330;
+    --line:#262d3b;
+    --text:#eceff5;
+    --muted:#98a1b2;
+    --you:#f0b64a;
+    --me:#5fb0ff;
+    --world:#a78bfa;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgba(95,176,255,.10), transparent 60%),
+      radial-gradient(700px 380px at 5% 0%, rgba(240,182,74,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,"Noto Sans Arabic",sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:32px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+  /* ---------- header ---------- */
+  header.top{padding:28px 0 14px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;font-weight:600;letter-spacing:.2px;
+    color:var(--muted);background:var(--bg-soft);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.15)}
+  h1{font-size:30px;line-height:1.25;margin:14px 0 6px;font-weight:700;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:14.5px;margin:0}
+  .sub b{color:var(--text);font-weight:600}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    padding:12px 0 12px;margin-top:16px;
+    background:linear-gradient(to bottom,var(--bg) 62%,rgba(15,17,22,0));
+    backdrop-filter:blur(6px);
+  }
+  .search{
+    display:flex;align-items:center;gap:10px;max-width:620px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:11px 14px;
+  }
+  .search svg{flex:0 0 auto;opacity:.55}
+  .search input{
+    flex:1;min-width:0;background:none;border:0;outline:none;
+    color:var(--text);font:inherit;font-size:15px;
+  }
+  .search input::placeholder{color:#6f7889}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;cursor:pointer;user-select:none;
+    font:inherit;font-size:13px;font-weight:600;
+    color:var(--muted);background:var(--bg-soft);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px;
+    transition:.15s ease;
+  }
+  .chip:hover{color:var(--text);border-color:#39435a}
+  .chip[aria-pressed="true"]{background:var(--text);color:#0f1116;border-color:var(--text)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:22px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+  .sec-head h2{
+    font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;
+    display:flex;align-items:center;gap:9px;
+  }
+  .bar{width:4px;height:19px;border-radius:3px;display:inline-block}
+  #you .bar{background:var(--you)}
+  #me .bar{background:var(--me)}
+  #world .bar{background:var(--world)}
+  .count{
+    font-size:12.5px;font-weight:700;color:var(--muted);
+    background:var(--bg-soft);border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;line-height:1.7;
+  }
+  .hint{font-size:13px;color:#6f7889;margin-inline-start:auto}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+
+  .card{
+    position:relative;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 15px 13px 14px;
+    border-inline-start:3px solid var(--line);
+    transition:.15s ease;
+  }
+  .card:hover{background:var(--card-hi)}
+  #you .card{border-inline-start-color:rgba(240,182,74,.75)}
+  #me .card{border-inline-start-color:rgba(95,176,255,.75)}
+  #world .card{border-inline-start-color:rgba(167,139,250,.75)}
+
+  .card .row{display:flex;align-items:flex-start;gap:10px}
+  .card h3{flex:1;min-width:0;font-size:15.5px;margin:0 0 3px;font-weight:700;line-height:1.45}
+  .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .tag{
+    flex:0 0 auto;white-space:nowrap;display:inline-block;margin-top:2px;
+    font-size:11.5px;font-weight:700;letter-spacing:.2px;
+    padding:2px 9px;border-radius:999px;
+    color:#c9d2e3;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);
+  }
+  .tag[data-t="قنوات"]{color:#9fd0ff;background:rgba(95,176,255,.10);border-color:rgba(95,176,255,.18)}
+  .tag[data-t="تطبيقات"]{color:#8ee6c8;background:rgba(78,201,176,.10);border-color:rgba(78,201,176,.18)}
+  .tag[data-t="مواقع"]{color:#c9b8ff;background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.18)}
+  .tag[data-t="فلوس"]{color:#ffd08a;background:rgba(240,182,74,.10);border-color:rgba(240,182,74,.18)}
+  .tag[data-t="مذاكرة"]{color:#ffb3b3;background:rgba(255,120,120,.10);border-color:rgba(255,120,120,.18)}
+
+  .empty{
+    display:none;color:#6f7889;font-size:13.5px;
+    border:1px dashed var(--line);border-radius:12px;padding:12px 14px;
+  }
+  section.is-empty .grid{display:none}
+  section.is-empty .empty{display:block}
+  .hide{display:none !important}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+    color:#7b8496;font-size:13px;
+    display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;
+  }
+  footer a{color:#a9b4c8;text-decoration:none;border-bottom:1px dotted #4a5468}
+  footer a:hover{color:var(--text)}
+
+  /* ---------- desktop ---------- */
+  @media (min-width:720px){
+    .wrap{padding:0 24px}
+    h1{font-size:38px}
+    header.top{padding:40px 0 18px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{padding:15px 17px 15px 16px}
+    .card h3{font-size:16px}
+  }
+  @media (min-width:1080px){
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+    h1{font-size:42px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="eyebrow"><span class="dot"></span>لوحة الشغل</span>
+    <h1>كل شغلنا في مكان واحد</h1>
+    <p class="sub" id="summary"></p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path>
+      </svg>
+      <input id="q" type="search" placeholder="دوّر على شغل… اكتب اسم المشروع أو كلمة" autocomplete="off" aria-label="بحث">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="فلترة بالعائلة"></div>
+  </div>
+
+  <main id="sections"></main>
+
+  <footer>
+    <span>آخر تحديث: <span id="updated"></span></span>
+    <a id="mail" href="#">‎</a>
+  </footer>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var D = window.DASH;
+  var TAGS = ["قنوات", "تطبيقات", "مواقع", "فلوس", "مذاكرة"];
+
+  var sectionsEl = document.getElementById("sections");
+  var chipsEl = document.getElementById("chips");
+  var qEl = document.getElementById("q");
+
+  document.getElementById("updated").textContent = D.updatedLabel;
+  var mail = document.getElementById("mail");
+  mail.href = "mailto:" + D.email;
+  mail.textContent = D.email;
+
+  // ---- build sections
+  var cards = []; // {el, section, text}
+  D.sections.forEach(function (sec) {
+    var s = document.createElement("section");
+    s.id = sec.id;
+
+    var head = document.createElement("div");
+    head.className = "sec-head";
+    head.innerHTML =
+      '<h2><span class="bar"></span>' + esc(sec.title) + '</h2>' +
+      '<span class="count" data-count>0</span>' +
+      '<span class="hint">' + esc(sec.hint || "") + '</span>';
+    s.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "grid";
+
+    sec.items.forEach(function (it) {
+      var c = document.createElement("article");
+      c.className = "card";
+      c.innerHTML =
+        '<div class="row"><h3>' + esc(it.p) + "</h3>" +
+        '<span class="tag" data-t="' + esc(it.t) + '">' + esc(it.t) + "</span></div>" +
+        "<p>" + esc(it.n) + "</p>";
+      grid.appendChild(c);
+      cards.push({ el: c, sec: s, text: (it.p + " " + it.n + " " + it.t).toLowerCase(), tag: it.t });
+    });
+
+    s.appendChild(grid);
+    var empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "مفيش حاجة هنا بالبحث ده";
+    s.appendChild(empty);
+
+    sectionsEl.appendChild(s);
+  });
+
+  // ---- tag chips
+  var activeTag = null;
+  function makeChip(label, value) {
+    var b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", value === activeTag ? "true" : "false");
+    b.addEventListener("click", function () {
+      activeTag = (activeTag === value) ? null : value;
+      [].forEach.call(chipsEl.children, function (ch) {
+        ch.setAttribute("aria-pressed", ch.dataset.v === activeTag ? "true" : "false");
+      });
+      apply();
+    });
+    b.dataset.v = value;
+    return b;
+  }
+  chipsEl.appendChild(makeChip("الكل", null));
+  TAGS.forEach(function (t) { chipsEl.appendChild(makeChip(t, t)); });
+
+  // ---- filter
+  function apply() {
+    var q = qEl.value.trim().toLowerCase();
+    var shown = {};
+    cards.forEach(function (c) {
+      var ok = (!activeTag || c.tag === activeTag) && (!q || c.text.indexOf(q) !== -1);
+      c.el.classList.toggle("hide", !ok);
+      if (ok) shown[c.sec.id] = (shown[c.sec.id] || 0) + 1;
+    });
+    D.sections.forEach(function (sec) {
+      var s = document.getElementById(sec.id);
+      var n = shown[sec.id] || 0;
+      s.querySelector("[data-count]").textContent = n;
+      s.classList.toggle("is-empty", n === 0);
+    });
+    summary(shown);
+  }
+
+  var totals = {};
+  D.sections.forEach(function (sec) { totals[sec.id] = sec.items.length; });
+
+  function summary(shown) {
+    var y = totals.you, m = totals.me, w = totals.world;
+    var line = "‏" + (y + m + w) + " حاجة مفتوحة — " + y + " مستنية منك، " + m + " شغال عليها، " + w + " مستنية من برة.";
+    document.getElementById("summary").innerHTML = line.replace(/(\d+)/g, "<b>$1</b>");
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  qEl.addEventListener("input", apply);
+  apply();
+})();
+</script>
+</body>
+</html>
