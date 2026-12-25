@@ -113,13 +113,15 @@
   /* ================= مطابقة الموظفين ================= */
   function findAgents(text, state) {
     var out = [];
+    // الكلام المصري بيلزّق حروف الجر بالاسم (لسارة، وبسارة، وسارة) — بنطابق الاتنين
+    var plain = String(text || '').split(' ').map(function (w) { return stripPrefix(w); }).join(' ');
     (state.agents || []).forEach(function (a) {
       var nameT = toks(a.name), matched = 0, first = false, i;
       for (i = 0; i < nameT.length; i += 1) {
-        if (hit(text, nameT[i])) { matched += 1; if (i === 0) first = true; }
+        if (hit(text, nameT[i]) || hit(plain, nameT[i])) { matched += 1; if (i === 0) first = true; }
       }
       var score = 0;
-      if (hit(text, a.name)) score = 10;
+      if (hit(text, a.name) || hit(plain, a.name)) score = 10;
       else if (first) score = 6;
       else if (matched > 0) score = 3;
       if (!score && a.role && hit(text, a.role)) score = 2;
