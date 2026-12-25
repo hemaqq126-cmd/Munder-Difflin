@@ -880,3 +880,31 @@ table.simple td { border-bottom: 1px solid rgba(30, 42, 64, 0.07); }
   .page-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .page-actions .btn { white-space: nowrap; }
 }
+
+/* ---- شريط أسماء الفريق أسفل المقر ----
+   كان عنصر مخفي جوه المشهد، فكان بيتقص ورا اللوحة وأزرار الأسماء مش بتشتغل.
+   بقى شريط ثابت تحت المشهد، والمشهد نفسه وقف قبله عشان مفيش حاجة تغطيه. */
+#chips[hidden] { display: none; }
+#office-view > .chips {
+  display: none;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 52px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: 7;
+  scrollbar-width: none;
+  background: linear-gradient(180deg, rgba(8, 13, 25, 0) 0%, rgba(8, 13, 25, 0.42) 55%, rgba(8, 13, 25, 0.72) 100%);
+}
+#office-view > .chips::-webkit-scrollbar { height: 0; }
+#office-view > .chips .chip { flex: 0 0 auto; }
+@media (min-width: 861px) {
+  .scene-wrap { inset: 0 0 52px 0; }
+  #office-view > .chips { display: flex; padding-inline-start: 372px; }
+}
+@media (min-width: 1500px) {
+  #office-view > .chips { padding-inline-start: 420px; }
+}

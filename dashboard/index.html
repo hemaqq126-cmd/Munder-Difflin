@@ -242,7 +242,7 @@
   });
 
   // ---- tag chips
-  var activeTag = null;
+  var activeTag = "";
   function makeChip(label, value) {
     var b = document.createElement("button");
     b.className = "chip";
@@ -250,7 +250,7 @@
     b.textContent = label;
     b.setAttribute("aria-pressed", value === activeTag ? "true" : "false");
     b.addEventListener("click", function () {
-      activeTag = (activeTag === value) ? null : value;
+      activeTag = (activeTag === value) ? "" : value;
       [].forEach.call(chipsEl.children, function (ch) {
         ch.setAttribute("aria-pressed", ch.dataset.v === activeTag ? "true" : "false");
       });
@@ -259,7 +259,7 @@
     b.dataset.v = value;
     return b;
   }
-  chipsEl.appendChild(makeChip("الكل", null));
+  chipsEl.appendChild(makeChip("الكل", ""));
   TAGS.forEach(function (t) { chipsEl.appendChild(makeChip(t, t)); });
 
   // ---- filter
@@ -284,7 +284,7 @@
   D.sections.forEach(function (sec) { totals[sec.id] = sec.items.length; });
 
   function summary(shown) {
-    var y = totals.you, m = totals.me, w = totals.world;
+    var y = shown.you || 0, m = shown.me || 0, w = shown.world || 0;
     var line = "‏" + (y + m + w) + " حاجة مفتوحة — " + y + " مستنية منك، " + m + " شغال عليها، " + w + " مستنية من برة.";
     document.getElementById("summary").innerHTML = line.replace(/(\d+)/g, "<b>$1</b>");
   }

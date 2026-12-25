@@ -978,6 +978,8 @@
         var a3 = d.agents.find(function (x) { return x.id === id; });
         if (!a3) fail('الموظف غير موجود');
         d.agents = d.agents.filter(function (x) { return x.id !== id; });
+        // مهامه تفضل موجودة بس من غير مسؤول، عشان مايفضلش في مهمة معلّقة على موظف مش موجود
+        (d.tasks || []).forEach(function (t) { if (t.agentId === id) t.agentId = ''; });
         save();
         log('اتشال الموظف: ' + a3.name, 'info');
         return { ok: true };
@@ -1060,6 +1062,22 @@
       save();
       runMeeting(meeting.id);
       return { meeting: meeting };
+    }
+
+    if (resource === 'meetings' && method === 'DELETE' && id) {
+      var mt = d.meetings.find(function (x) { return x.id === id; });
+      if (!mt) fail('الاجتماع غير موجود');
+      d.meetings = d.meetings.filter(function (x) { return x.id !== id; });
+      save();
+      return { ok: true };
+    }
+
+    if (resource === 'reports' && method === 'DELETE' && id) {
+      var rp = d.reports.find(function (x) { return x.id === id; });
+      if (!rp) fail('التقرير غير موجود');
+      d.reports = d.reports.filter(function (x) { return x.id !== id; });
+      save();
+      return { ok: true };
     }
 
     if (resource === 'settings' && method === 'POST') {

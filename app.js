@@ -661,6 +661,8 @@
         return;
       }
       if (action === 'del-task') {
+        var gone = state.tasks.filter(function (t) { return t.id === id; })[0];
+        if (!confirm('تحذف مهمة «' + (gone ? gone.title : '') + '»؟ مش هترجع تاني.')) return;
         await api('/tasks/' + id, { method: 'DELETE' });
         await loadState();
         return;

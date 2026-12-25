@@ -360,17 +360,21 @@
       if (!window.confirm('هيمسح كل العناصر المعلّمة «تجريبي». الشغل الحقيقي مش هيتأثر. نكمل؟')) return;
       var st = S();
       var groups = ['meetings', 'reports', 'calls', 'posts', 'mentors', 'courses', 'platforms', 'skills', 'docs', 'leads', 'tasks'];
-      var n = 0;
+      var n = 0, failed = 0;
       for (var i = 0; i < groups.length; i += 1) {
-        var list = st[groups[i]] || [];
+        var list = (st[groups[i]] || []).slice();
         for (var j = 0; j < list.length; j += 1) {
-          if (list[j].demo) {
+          if (!list[j].demo) continue;
+          try {
             await api('/' + groups[i] + '/' + list[j].id, { method: 'DELETE' });
             n += 1;
+          } catch (e) {
+            failed += 1;
           }
         }
       }
-      toast('اتمسح ' + n + ' عنصر تجريبي');
+      toast(failed ? ('اتمسح ' + n + ' عنصر، و' + failed + ' معندهمش حذف') : ('اتمسح ' + n + ' عنصر تجريبي'), failed > 0);
+      await refresh();
       await refresh();
     },
     'lead-add': async function () {
