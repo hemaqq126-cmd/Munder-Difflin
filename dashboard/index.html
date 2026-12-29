@@ -184,7 +184,6 @@
 
   <footer>
     <span>آخر تحديث: <span id="updated"></span></span>
-    <a id="mail" href="#">‎</a>
   </footer>
 
 </div>
@@ -200,10 +199,6 @@
   var qEl = document.getElementById("q");
 
   document.getElementById("updated").textContent = D.updatedLabel;
-  var mail = document.getElementById("mail");
-  mail.href = "mailto:" + D.email;
-  mail.textContent = D.email;
-
   // ---- build sections
   var cards = []; // {el, section, text}
   D.sections.forEach(function (sec) {
